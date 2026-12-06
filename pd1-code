@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PD1 コードの読み方</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap">
+<style>
+/* Layout: single reading column, sticky section bar, per-section read marks. Handbook feel: serif headings, sans body. */
+:root{
+  --bg:#F7F8FA; --fg:#14181F; --muted:#5A6472; --rule:#DEE3EA; --card:#FFFFFF;
+  --accent:#225098; --accent-soft:#DCEFFB; --accent-ink:#1A3F78;
+  --warn:#8E4410; --warn-soft:#FBEEE3; --warn-rule:#E9CFB6;
+  --code-bg:#EDF0F4; --code-fg:#1B2733;
+  --serif:"Noto Serif JP",'Hiragino Mincho ProN',serif;
+  --sans:"Noto Sans JP",'Hiragino Sans','Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11151B; --fg:#E6EAF0; --muted:#95A1B1; --rule:#273141; --card:#171D25;
+  --accent:#74B8EF; --accent-soft:#16293C; --accent-ink:#A7D3F6;
+  --warn:#E8A972; --warn-soft:#2C1F14; --warn-rule:#4A382A;
+  --code-bg:#1B222C; --code-fg:#D6DEE8;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11151B; --fg:#E6EAF0; --muted:#95A1B1; --rule:#273141; --card:#171D25;
+  --accent:#74B8EF; --accent-soft:#16293C; --accent-ink:#A7D3F6;
+  --warn:#E8A972; --warn-soft:#2C1F14; --warn-rule:#4A382A;
+  --code-bg:#1B222C; --code-fg:#D6DEE8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.85;
+  -webkit-text-size-adjust:100%;margin:0;letter-spacing:.01em}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+
+/* ---- bars ---- */
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);
+  border-bottom:1px solid var(--rule)}
+#bar .in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:9px;max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;min-width:0}
+#now{font-family:var(--serif);font-size:14px;font-weight:600;flex:1;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.bbtn{appearance:none;border:1px solid var(--rule);background:var(--card);color:var(--fg);
+  font-family:var(--sans);font-size:12px;font-weight:500;padding:5px 11px;border-radius:999px;cursor:pointer;
+  flex:none;line-height:1.5}
+.bbtn:hover{border-color:var(--accent)}
+.bbtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+#prog{height:2px;background:var(--accent);width:0}
+
+/* ---- page ---- */
+main,header.top{max-width:720px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:34px 18px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(25px,7vw,34px);line-height:1.35;margin:0 0 12px;
+  text-wrap:balance;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:14px;line-height:1.8;margin:0}
+.sub b{color:var(--fg);font-weight:700}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--accent);margin:0 0 10px}
+
+/* ---- toc ---- */
+#toc{border:1px solid var(--rule);border-radius:12px;background:var(--card);margin:22px 0 8px;overflow:hidden}
+#toc>summary{list-style:none;cursor:pointer;padding:13px 16px;font-size:13px;font-weight:700;
+  display:flex;justify-content:space-between;gap:8px}
+#toc>summary::-webkit-details-marker{display:none}
+#toc>summary::after{content:"＋";color:var(--muted);font-weight:400}
+#toc[open]>summary::after{content:"−"}
+#toc ol{list-style:none;margin:0;padding:0 8px 8px;counter-reset:t}
+#toc li{counter-increment:t}
+#toc a{display:flex;gap:10px;align-items:baseline;padding:9px 8px;border-radius:8px;
+  text-decoration:none;color:var(--fg);font-size:14px;line-height:1.5}
+#toc a:hover{background:var(--accent-soft)}
+#toc a::before{content:"§" counter(t,decimal);font-family:var(--mono);font-size:11px;color:var(--muted);
+  flex:none;min-width:2.3em}
+#toc a.done{color:var(--muted)}
+#toc a.done::after{content:"✓";color:var(--accent);font-size:12px;margin-left:auto;flex:none}
+
+/* ---- search ---- */
+.find{margin:14px 0 4px;position:relative}
+.find input{width:100%;font-family:var(--sans);font-size:15px;color:var(--fg);background:var(--card);
+  border:1px solid var(--rule);border-radius:10px;padding:11px 14px;line-height:1.5}
+.find input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+#hits{font-size:12px;color:var(--muted);margin:8px 2px 0;min-height:1.3em}
+
+/* ---- sections ---- */
+section{padding-block:30px 8px;border-top:1px solid var(--rule);margin-top:26px;scroll-margin-top:72px}
+section:first-of-type{border-top:0}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(19px,5.2vw,23px);line-height:1.45;margin:0 0 4px;
+  text-wrap:balance}
+h2 .n{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--accent);display:block;
+  letter-spacing:.1em;margin-bottom:7px}
+.lede{color:var(--muted);font-size:14px;margin:4px 0 20px;line-height:1.8}
+h3{font-family:var(--sans);font-size:15px;font-weight:700;margin:26px 0 10px;color:var(--accent-ink)}
+p{margin:0 0 15px}
+strong{font-weight:700}
+em{font-style:normal;background:var(--accent-soft);padding:1px 4px;border-radius:3px;font-weight:500}
+
+/* ---- term entries ---- */
+.term{margin:0 0 18px;padding-left:13px;border-left:2px solid var(--rule)}
+.term.key{border-left-color:var(--accent)}
+.term>.t{font-weight:700;display:block;margin-bottom:3px}
+.term>.t .en{font-family:var(--mono);font-size:11.5px;font-weight:400;color:var(--muted);
+  margin-left:7px;letter-spacing:0}
+.term p:last-child{margin-bottom:0}
+.term ul{margin:9px 0 0;padding-left:1.15em}
+.term li{margin-bottom:7px}
+
+ul.plain{margin:0 0 15px;padding-left:1.15em}
+ul.plain li{margin-bottom:9px}
+
+/* ---- callouts ---- */
+.pat{background:var(--accent-soft);border-radius:10px;padding:13px 15px;margin:0 0 16px;font-size:14.5px;
+  line-height:1.8}
+.pat .lab{display:block;font-size:11px;font-weight:700;letter-spacing:.11em;color:var(--accent-ink);
+  margin-bottom:5px}
+.pat p:last-child{margin-bottom:0}
+.warn{background:var(--warn-soft);border:1px solid var(--warn-rule);border-radius:10px;padding:13px 15px;
+  margin:0 0 16px;font-size:14.5px;line-height:1.8}
+.warn .lab{display:block;font-size:11px;font-weight:700;letter-spacing:.11em;color:var(--warn);margin-bottom:5px}
+.warn p:last-child{margin-bottom:0}
+
+code{font-family:var(--mono);font-size:.87em;background:var(--code-bg);color:var(--code-fg);
+  padding:2px 5px;border-radius:4px;word-break:break-word}
+.box{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:13px 15px;margin:0 0 16px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.75;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---- tables ---- */
+.scroll{overflow-x:auto;margin:0 0 17px;border:1px solid var(--rule);border-radius:10px;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.65}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+  background:var(--card)}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+td.old{color:var(--muted)}
+
+/* ---- read toggle ---- */
+.mark{display:flex;justify-content:flex-end;padding-block:14px 2px}
+.mark button{appearance:none;border:1px solid var(--rule);background:transparent;color:var(--muted);
+  font-family:var(--sans);font-size:12.5px;padding:7px 15px;border-radius:999px;cursor:pointer}
+.mark button:hover{border-color:var(--accent);color:var(--accent-ink)}
+.mark button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);
+  font-weight:700}
+
+footer{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:30px 44px;border-top:1px solid var(--rule);
+  margin-top:30px;color:var(--muted);font-size:13px;line-height:1.8}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="bar"><div class="in"><span id="now">はじめに</span>
+<button class="bbtn" id="tocBtn" aria-pressed="false">目次</button></div><div id="prog"></div></div>
+<header class="top">
+<p class="eyebrow">Platform Developer 1 ｜ 一語ずつ読む</p>
+<h1>PD1 コードの読み方</h1>
+<details id="toc"><summary><span>目次</span></summary><ol id="tocList"><li><a href="#s1">0. 記号と語の辞典</a></li><li><a href="#s2">1. 文の形</a></li><li><a href="#s3">2. 入れ物：List・Set・Map</a></li><li><a href="#s4">3. 条件と繰り返し</a></li><li><a href="#s5">4. SOQL：データを問い合わせる</a></li><li><a href="#s6">5. DML：データを保存する</a></li><li><a href="#s7">6. ガバナ制限が当たるコードの見分け方</a></li><li><a href="#s8">7. トリガー</a></li><li><a href="#s9">8. クラスの書き方</a></li><li><a href="#s10">9. 後で動かす処理</a></li><li><a href="#s11">10. テスト</a></li><li><a href="#s12">11. 画面の部品：LWC・Aura・Visualforce の見分け方</a></li><li><a href="#s13">12. 道具と組織の種類</a></li><li><a href="#s14">付録：問題のコードを読む手順</a></li></ol></details>
+</header>
+<main>
+<p class="lede"><strong>このページのねらい</strong>：PD1 の試験には、Apex（Salesforce のプログラム言語）・SOQL（データの問い合わせ）・トリガー・テスト・画面の部品のコードがそのまま出る。問題のコードを<strong>読んで、どこが落とし穴かが分かる</strong>ようになることが目的。コードを書けるようになる必要はない。 <strong>一語ずつ読む理由</strong>：試験の答えは、コードの中の<strong>たった1語か1記号</strong>で決まることが多い（<code>:</code> が付いているか・<code>before</code> か <code>after</code> か・<code>false</code> があるか・<code>__c</code> か <code>__r</code> か）。だから、問題に出たコードは全部の語と記号を読めるようにする。ただし、出てくる語と記号は 50 個ほどしかない。§0 の辞典でまとめて覚え、§1 からは例のコードを1行ずつ、1語ずつ分けて読む。 <strong>使い方</strong>：（過去問 No.n）は PD1 の過去問のページの問題番号。用語の意味は用語解説のページ（§1 ガバナ制限・§2 バルク化・§3 トリガーとテスト・§11 セキュリティと共有）と行き来して読む。 <strong>版について</strong>：上限の数値は公式の文書（Apex Developer Guide・Winter &#x27;27 版）で 2026-12-05 に確かめた。試験は年3回、版が変わる。受ける版の出題範囲（Exam Guide）で、範囲が変わっていないかを確かめること。</p>
+<section id="s1" data-t="0. 記号と語の辞典">
+<h2>0. 記号と語の辞典（ここだけ先に覚える）</h2>
+<h3>記号</h3>
+<div class="scroll"><table><thead><tr><th>記号</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>;</code></td><td>セミコロン</td><td>1つの文の終わり。日本語の「。」</td></tr><tr><td><code>{ }</code></td><td>波かっこ</td><td>「ここからここまでが1つのまとまり」。if の中身・繰り返しの中身・クラスの中身を囲む</td></tr><tr><td><code>( )</code></td><td>丸かっこ</td><td>①条件を囲む（<code>if (…)</code>）②メソッドに渡す値を囲む（<code>get(id)</code>）③呼ぶ印（<code>size()</code> の空のかっこ＝「渡す物なしで呼ぶ」）</td></tr><tr><td><code>[ ]</code></td><td>角かっこ</td><td>Apex の中に SOQL・SOSL を書くときに囲む。<code>[SELECT …]</code></td></tr><tr><td><code>&lt; &gt;</code></td><td>山かっこ</td><td>入れ物に「何を入れるか」を書く。<code>List&lt;Account&gt;</code>＝取引先を入れる一覧</td></tr><tr><td><code>.</code></td><td>ドット</td><td>「の」。<code>a.Name</code>＝a の Name。<code>Trigger.new</code>＝Trigger の new。<code>accs.size()</code>＝accs の size を呼ぶ</td></tr><tr><td><code>=</code></td><td>イコール</td><td><strong>入れる</strong>。<code>x = 1</code>＝x に 1 を入れる。比べてはいない</td></tr><tr><td><code>==</code></td><td>イコール2つ</td><td><strong>等しいか比べる</strong>。答えは true か false</td></tr><tr><td><code>!=</code></td><td>ノットイコール</td><td>等しくないか比べる</td></tr><tr><td><code>!</code></td><td>ビックリマーク</td><td>「〜でない」。<code>!isOk</code>＝isOk でない</td></tr><tr><td><code>&amp;&amp;</code></td><td>アンド</td><td>「かつ」。両方が true のときだけ true</td></tr><tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>小なり・大なり</td><td>数の大小を比べる（入れ物の <code>&lt; &gt;</code> とは場所で見分ける）</td></tr><tr><td><code>+</code></td><td>プラス</td><td>数なら足し算、文字ならつなぐ（<code>&#x27;A&#x27; + i</code>＝「A1」「A2」…）</td></tr><tr><td><code>++</code></td><td>プラス2つ</td><td>1 を足す。<code>i++</code> は <code>i = i + 1</code> と同じ</td></tr><tr><td><code>&#x27; &#x27;</code></td><td>シングルクォート</td><td>文字を囲む。<code>&#x27;Acme&#x27;</code>＝「Acme」という文字</td></tr><tr><td><code>//</code></td><td>斜線2本</td><td>行の終わりまで説明書き（コメント）。動きに関係しない</td></tr><tr><td><code>/* */</code></td><td>斜線と星</td><td>間に挟んだ部分が説明書き</td></tr><tr><td><code>:</code></td><td>コロン</td><td>①SOQL の中で <code>:名前</code>＝「Apex の変数の値をここに差し込む」（バインド変数）②for の中で <code>a : accs</code>＝「accs から1件ずつ a に入れる」</td></tr><tr><td><code>@</code></td><td>アット</td><td>注釈（アノテーション）。下の行の部品に「特別な扱い」の札を付ける。<code>@isTest</code>・<code>@future</code>・<code>@AuraEnabled</code>・<code>@api</code>・<code>@wire</code></td></tr><tr><td><code>__c</code></td><td>下線2本＋c</td><td>カスタム（自社で作った）の項目・オブジェクト。<code>Order_No__c</code>。c は custom</td></tr><tr><td><code>__r</code></td><td>下線2本＋r</td><td>カスタムの関係をたどる名前。<code>Gym__r.Name</code>・<code>Trainers__r</code>。r は relationship</td></tr><tr><td><code>$</code></td><td>ドル</td><td>LWC の <code>@wire</code> の中で <code>&#x27;$searchTerm&#x27;</code>＝「この値が変わったら呼び直す」</td></tr><tr><td><code>{! }</code></td><td>波かっこにビックリ</td><td>Visualforce の画面の中で Apex の値や処理を呼ぶ。<code>{!save}</code></td></tr></tbody></table></div>
+<ul class="plain">
+<li>縦棒2本（<code>||</code>・オア）は「または」。どちらか一方が true なら true（表の区切りと紛らわしいので表の外に書いた）。</li>
+</ul>
+<h3>語（キーワード）</h3>
+<div class="scroll"><table><thead><tr><th>語</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Integer</code></td><td>インテジャー</td><td>整数の型</td></tr><tr><td><code>Decimal</code></td><td>デシマル</td><td>小数の型（金額に使う）</td></tr><tr><td><code>String</code></td><td>ストリング</td><td>文字の型</td></tr><tr><td><code>Boolean</code></td><td>ブーリアン</td><td>true か false の型</td></tr><tr><td><code>Id</code></td><td>アイディー</td><td>レコードの ID の型</td></tr><tr><td><code>true</code> <code>false</code></td><td>トゥルー・フォルス</td><td>正しい・正しくない</td></tr><tr><td><code>null</code></td><td>ヌル</td><td>何も入っていない。0 や空の文字とは違う</td></tr><tr><td><code>new</code></td><td>ニュー</td><td>新しく作る。<code>new List&lt;Account&gt;()</code>＝空の一覧を新しく作る</td></tr><tr><td><code>if</code> / <code>else if</code> / <code>else</code></td><td>イフ・エルスイフ・エルス</td><td>もし〜なら／そうでなくもし〜なら／どれでもなければ</td></tr><tr><td><code>for</code></td><td>フォー</td><td>繰り返す</td></tr><tr><td><code>do</code> / <code>while</code></td><td>ドゥ・ホワイル</td><td>〜をする／〜の間</td></tr><tr><td><code>return</code></td><td>リターン</td><td>答えを返して、そのメソッドを終える</td></tr><tr><td><code>void</code></td><td>ボイド</td><td>答えを返さないメソッドの印</td></tr><tr><td><code>public</code> / <code>private</code> / <code>global</code></td><td>パブリック・プライベート・グローバル</td><td>誰から見えるか（組織のコードから・このクラスの中だけ・パッケージの外からも）</td></tr><tr><td><code>static</code></td><td>スタティック</td><td>クラスに1つだけの物。<code>クラス名.名前</code> で呼べる。値はそのトランザクションの間ずっと残る</td></tr><tr><td><code>final</code></td><td>ファイナル</td><td>一度だけ値を入れられる</td></tr><tr><td><code>class</code></td><td>クラス</td><td>処理と値をまとめた設計図</td></tr><tr><td><code>trigger</code></td><td>トリガー</td><td>レコードの保存に合わせて自動で動くコード</td></tr><tr><td><code>try</code> / <code>catch</code> / <code>finally</code></td><td>トライ・キャッチ・ファイナリー</td><td>やってみる／エラーを受け止める／最後に必ずやる</td></tr><tr><td><code>this</code></td><td>ディス</td><td>「この部品自身の」（LWC で使う）</td></tr></tbody></table></div>
+<p><strong>Apex は大文字と小文字を区別しない。</strong> <code>@isTest</code> と <code>@IsTest</code>、<code>Trigger.new</code> と <code>trigger.new</code> は同じ意味（過去問 No.7・No.40）。ただし LWC（JavaScript）は区別する。</p>
+<p><strong>過去問の写しの崩れに注意</strong>：<code>&#x27; Hello &#x27;</code> のように引用符の内側に空白が入っているのは、問題を写したときの崩れ。本物の試験では <code>&#x27;Hello&#x27;</code>。</p>
+</section>
+<section id="s2" data-t="1. 文の形">
+<h2>1. 文の形（変数を作る）</h2>
+<div class="box">Integer count = 0;
+String name = &#x27;Acme&#x27;;
+Boolean isOk = false;
+Id accId;</div>
+<p><strong>1行目</strong> <code>Integer count = 0;</code>＝「count という整数の箱を作り、0 を入れる」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Integer</code></td><td>インテジャー</td><td>箱の種類＝整数</td></tr><tr><td><code>count</code></td><td>カウント</td><td>箱の名前（書いた人が自由に付ける）</td></tr><tr><td><code>=</code></td><td>イコール</td><td>右の値を入れる</td></tr><tr><td><code>0</code></td><td>ゼロ</td><td>入れる値</td></tr><tr><td><code>;</code></td><td>セミコロン</td><td>文の終わり</td></tr></tbody></table></div>
+<p><strong>2行目</strong> <code>String name = &#x27;Acme&#x27;;</code>＝「name という文字の箱に Acme を入れる」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>String</code></td><td>ストリング</td><td>箱の種類＝文字</td></tr><tr><td><code>name</code></td><td>ネーム</td><td>箱の名前</td></tr><tr><td><code>&#x27;Acme&#x27;</code></td><td>―</td><td>文字の Acme。文字は <code>&#x27; &#x27;</code> で囲む</td></tr></tbody></table></div>
+<p><strong>3行目</strong> <code>Boolean isOk = false;</code>＝「isOk という真偽の箱に false を入れる」</p>
+<p><strong>4行目</strong> <code>Id accId;</code>＝「accId という ID の箱を作る。<code>=</code> が無いので中身は null（空っぽ）」</p>
+<p>覚えること：<strong>型 名前 = 値 ;</strong> の順で並ぶ。型はいつも左端。</p>
+</section>
+<section id="s3" data-t="2. 入れ物：List・Set・Map">
+<h2>2. 入れ物：List・Set・Map</h2>
+<div class="box">List&lt;Account&gt; accs = new List&lt;Account&gt;();
+Set&lt;Id&gt; accIds = new Set&lt;Id&gt;();
+Map&lt;Id, Account&gt; accById = new Map&lt;Id, Account&gt;(
+    [SELECT Id, Name FROM Account WHERE Id IN :accIds]
+);
+Account a = accById.get(someId);</div>
+<p><strong>1行目</strong> <code>List&lt;Account&gt; accs = new List&lt;Account&gt;();</code>＝「取引先を入れる一覧 accs を、空で作る」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>List</code></td><td>リスト</td><td>一覧。順番があり、同じものが2回入ってもよい</td></tr><tr><td><code>&lt;Account&gt;</code></td><td>―</td><td>中に入れるのは取引先（Account）</td></tr><tr><td><code>accs</code></td><td>―</td><td>一覧の名前（accounts の略）</td></tr><tr><td><code>=</code></td><td>―</td><td>右で作った物を入れる</td></tr><tr><td><code>new</code></td><td>ニュー</td><td>新しく作る</td></tr><tr><td><code>List&lt;Account&gt;()</code></td><td>―</td><td>取引先の一覧。最後の <code>()</code> は「何も渡さずに作る」＝空の一覧</td></tr></tbody></table></div>
+<p><strong>2行目</strong> <code>Set&lt;Id&gt; accIds = new Set&lt;Id&gt;();</code>＝「ID を入れる集まり accIds を、空で作る」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Set</code></td><td>セット</td><td>集まり。<strong>同じものは1つにまとまる</strong>（重複しない）。順番は無い</td></tr><tr><td><code>&lt;Id&gt;</code></td><td>―</td><td>中に入れるのは ID</td></tr></tbody></table></div>
+<p><strong>3〜5行目</strong> <code>Map&lt;Id, Account&gt; accById = new Map&lt;Id, Account&gt;( [SELECT …] );</code>＝「ID から取引先を引ける対応表を作り、問い合わせの結果で最初から埋める」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Map</code></td><td>マップ</td><td>対応表。<strong>鍵 → 値</strong> の組を持つ</td></tr><tr><td><code>&lt;Id, Account&gt;</code></td><td>―</td><td>鍵は ID、値は取引先</td></tr><tr><td><code>accById</code></td><td>―</td><td>対応表の名前（「ID で引く取引先」）</td></tr><tr><td><code>( … )</code></td><td>―</td><td>作るときに中身を渡す</td></tr><tr><td><code>[ ]</code></td><td>―</td><td>中に SOQL を書く</td></tr><tr><td><code>SELECT Id, Name</code></td><td>セレクト</td><td>取る項目＝Id と Name</td></tr><tr><td><code>FROM Account</code></td><td>フロム</td><td>取引先から</td></tr><tr><td><code>WHERE Id IN :accIds</code></td><td>ホエア・イン</td><td>Id が accIds の<strong>どれかに当てはまる</strong>ものだけ</td></tr><tr><td><code>:accIds</code></td><td>―</td><td><code>:</code> ＝ Apex の変数 accIds の中身をここに差し込む</td></tr></tbody></table></div>
+<p>問い合わせの結果を <code>new Map&lt;Id, Account&gt;( )</code> に渡すと、ID が鍵になった対応表が1行でできる。よく出る書き方。</p>
+<p><strong>6行目</strong> <code>Account a = accById.get(someId);</code>＝「対応表から、someId の取引先を1件引いて a に入れる」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Account a</code></td><td>―</td><td>取引先を1件入れる箱 a</td></tr><tr><td><code>accById.get(someId)</code></td><td>ゲット</td><td>accById の get を、someId を渡して呼ぶ＝鍵 someId の値を取り出す</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong>Set は「ID を重複なく集める」</strong>ために、<strong>Map は「ID からレコードをすぐ引く」</strong>ために使う。ガバナ制限を避ける書き方（§6）は、ほぼ必ずこの2つの組み合わせになる。</li>
+<li><code>IN :accIds</code> は1回の問い合わせで何件分でも引ける。</li>
+</ul>
+</section>
+<section id="s4" data-t="3. 条件と繰り返し">
+<h2>3. 条件と繰り返し</h2>
+<h3>条件（if）</h3>
+<div class="box">if (isOk == false &amp;&amp; name == &#x27;Acme&#x27;) {
+    x = 1;
+} else if (isOk == true) {
+    x = 2;
+} else {
+    x = 3;
+}</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>if</code></td><td>イフ</td><td>もし</td></tr><tr><td><code>( … )</code></td><td>―</td><td>条件を囲む</td></tr><tr><td><code>isOk == false</code></td><td>―</td><td>isOk が false と<strong>等しいか</strong>（<code>==</code> は比べる）</td></tr><tr><td><code>&amp;&amp;</code></td><td>アンド</td><td>かつ</td></tr><tr><td><code>name == &#x27;Acme&#x27;</code></td><td>―</td><td>name が Acme と等しいか</td></tr><tr><td><code>{ x = 1; }</code></td><td>―</td><td>条件が当てはまったらやること＝x に 1 を入れる</td></tr><tr><td><code>else if (isOk == true)</code></td><td>エルスイフ</td><td>そうでなく、もし isOk が true なら</td></tr><tr><td><code>else</code></td><td>エルス</td><td>どれにも当てはまらなければ</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong>上から順に見て、最初に当てはまった1つだけが動く。</strong> 後ろの条件が当てはまっていても、もう見ない（過去問 No.27）。</li>
+</ul>
+<h3>繰り返し（for・do while）</h3>
+<div class="box">for (Account a : accs) { ... }
+for (Lead l : [SELECT Id FROM Lead]) { ... }
+for (Integer i = 0; i &lt; 500; i++) { ... }
+do { x++; } while (x &lt; 1);</div>
+<p><strong>1行目</strong> <code>for (Account a : accs) { ... }</code>＝「accs の取引先を1件ずつ a に入れて、中身を繰り返す」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>for</code></td><td>フォー</td><td>繰り返す</td></tr><tr><td><code>Account a</code></td><td>―</td><td>1件ずつ入れる箱 a（取引先）</td></tr><tr><td><code>:</code></td><td>―</td><td>「〜から1件ずつ」</td></tr><tr><td><code>accs</code></td><td>―</td><td>取り出す元の一覧</td></tr><tr><td><code>{ ... }</code></td><td>―</td><td>1件ごとにやること（<code>...</code> は省略の印）</td></tr></tbody></table></div>
+<p><strong>2行目</strong> <code>for (Lead l : [SELECT Id FROM Lead]) { ... }</code>＝「リードを問い合わせ、結果を1件ずつ l に入れて繰り返す」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Lead l</code></td><td>―</td><td>1件ずつ入れる箱 l（リード）</td></tr><tr><td><code>[SELECT Id FROM Lead]</code></td><td>―</td><td>問い合わせ。<strong>ここは1回だけ</strong>実行される</td></tr></tbody></table></div>
+<p>この形（SOQL の for ループ）は、<strong>ループの中で問い合わせているわけではない</strong>。問い合わせは1回で、結果を少しずつ取り出す（過去問 No.95 で SOQL の回数が問題にならない理由）。</p>
+<p><strong>3行目</strong> <code>for (Integer i = 0; i &lt; 500; i++) { ... }</code>＝「i を 0 から 499 まで1ずつ増やして、500 回繰り返す」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Integer i = 0;</code></td><td>―</td><td>数える箱 i を作り、0 から始める</td></tr><tr><td><code>i &lt; 500;</code></td><td>―</td><td>i が 500 より小さい間は続ける</td></tr><tr><td><code>i++</code></td><td>―</td><td>1回終わるごとに i に 1 を足す</td></tr></tbody></table></div>
+<p>かっこの中は <code>;</code> で3つに分かれる：<strong>始め；続ける条件；1回ごとにやること</strong>。</p>
+<p><strong>4行目</strong> <code>do { x++; } while (x &lt; 1);</code>＝「x に 1 を足す。そのあと x が 1 より小さければもう一度」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>do { x++; }</code></td><td>ドゥ</td><td>まずこれをやる＝x に 1 を足す</td></tr><tr><td><code>while (x &lt; 1)</code></td><td>ホワイル</td><td>x が 1 より小さい間は、またやる</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong><code>do { } while ( )</code> は条件に関係なく最初の1回は必ず動く</strong>（過去問 No.87）。<code>while ( ) { }</code> の形は先に条件を見る。</li>
+</ul>
+</section>
+<section id="s5" data-t="4. SOQL：データを問い合わせる">
+<h2>4. SOQL：データを問い合わせる</h2>
+<div class="box">List&lt;Contact&gt; cons = [
+    SELECT Id, LastName, Account.Name
+    FROM Contact
+    WHERE Account.Industry = :industry
+    ORDER BY LastName
+    LIMIT 100
+];</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>List&lt;Contact&gt; cons =</code></td><td>―</td><td>取引先責任者の一覧 cons に、右の結果を入れる</td></tr><tr><td><code>[ … ]</code></td><td>―</td><td>SOQL を囲む。<strong>書いたとおりに固定された問い合わせ（静的 SOQL）</strong></td></tr><tr><td><code>SELECT Id, LastName, Account.Name</code></td><td>セレクト</td><td>取る項目。<code>Account.Name</code>＝親の取引先の Name（<code>.</code> で親をたどる）</td></tr><tr><td><code>FROM Contact</code></td><td>フロム</td><td>取引先責任者から</td></tr><tr><td><code>WHERE Account.Industry = :industry</code></td><td>ホエア</td><td>親の取引先の業種が、変数 industry の値と等しいものだけ。<strong>SOQL の中の <code>=</code> は「等しい」</strong>（Apex の <code>==</code> と違う）</td></tr><tr><td><code>:industry</code></td><td>―</td><td><code>:</code> ＝ Apex の変数の値を差し込む（バインド変数）</td></tr><tr><td><code>ORDER BY LastName</code></td><td>オーダーバイ</td><td>姓の順に並べる</td></tr><tr><td><code>LIMIT 100</code></td><td>リミット</td><td>最大 100 件</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong>バインド変数（<code>:industry</code>）は、値をそのまま「値」として扱うので、悪意のある文字を入れられても問い合わせの形が変わらない</strong>（SOQL インジェクションに安全・過去問 No.67）。</li>
+</ul>
+<h3>子をまとめて取る（サブクエリ）</h3>
+<div class="box">SELECT Id, Name, (SELECT Id, LastName FROM Contacts) FROM Account
+SELECT Id, (SELECT Id FROM Trainers__r) FROM Gym__c WHERE Name = &#x27;Viridian City Gym&#x27;</div>
+<p><strong>1行目</strong></p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td><code>SELECT Id, Name,</code></td><td>取引先の Id と Name を取る</td></tr><tr><td><code>(SELECT Id, LastName FROM Contacts)</code></td><td>かっこの中＝その取引先の<strong>子</strong>の取引先責任者を一緒に取る。<code>Contacts</code> は<strong>子リレーション名</strong>（複数形）</td></tr><tr><td><code>FROM Account</code></td><td>取引先から</td></tr></tbody></table></div>
+<p><strong>2行目</strong></p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td><code>Gym__c</code></td><td>カスタムオブジェクト「ジム」（<code>__c</code>）</td></tr><tr><td><code>Trainers__r</code></td><td>ジムの子の「トレーナー」をたどる名前。<strong>カスタムの子リレーション名は複数形＋<code>__r</code></strong></td></tr><tr><td><code>WHERE Name = &#x27;Viridian City Gym&#x27;</code></td><td>名前がこの文字のジムだけ</td></tr></tbody></table></div>
+<ul class="plain">
+<li>親から子の一覧を取るときは、かっこの中に<strong>子リレーション名</strong>を書く。<strong>オブジェクト名（<code>Trainer__c</code>）ではない</strong>（過去問 No.41）。</li>
+<li>子から親をたどるときは <code>Gym__r.Name</code> のように「関係の名前<code>.</code>項目」。</li>
+</ul>
+<h3>文字をつないで作る問い合わせ（動的 SOQL）</h3>
+<div class="box">String q = &#x27;SELECT Id FROM Account WHERE Name LIKE \&#x27;%&#x27; + String.escapeSingleQuotes(name) + &#x27;%\&#x27;&#x27;;
+List&lt;Account&gt; rs = Database.query(q);</div>
+<p><strong>1行目</strong>＝「問い合わせの文を、文字をつないで q に作る」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>String q =</code></td><td>―</td><td>文字の箱 q に入れる</td></tr><tr><td><code>&#x27;SELECT Id FROM Account WHERE Name LIKE \&#x27;%&#x27;</code></td><td>ライク</td><td>問い合わせの前半の文字。<code>LIKE</code>＝「〜を含む」。<code>%</code>＝「何文字でもよい」</td></tr><tr><td><code>\&#x27;</code></td><td>―</td><td>文字の中に <code>&#x27;</code> そのものを入れる書き方（<code>\</code> は「次の記号をただの文字として扱う」）</td></tr><tr><td><code>+</code></td><td>―</td><td>文字をつなぐ</td></tr><tr><td><code>String.escapeSingleQuotes(name)</code></td><td>エスケープ</td><td>画面から来た name の中の <code>&#x27;</code> を無害にする</td></tr><tr><td><code>&#x27;%\&#x27;&#x27;</code></td><td>―</td><td>後半の文字（<code>%</code> と閉じの <code>&#x27;</code>）</td></tr></tbody></table></div>
+<p><strong>2行目</strong> <code>List&lt;Account&gt; rs = Database.query(q);</code>＝「作った文字の問い合わせを実行し、結果を rs に入れる」</p>
+<ul class="plain">
+<li>画面から受け取った文字をそのままつなぐと、<strong>その文字で問い合わせの形を変えられてしまう</strong>（SOQL インジェクション）。<code>escapeSingleQuotes</code> か、バインド変数を使う。</li>
+<li><code>Database.query( )</code> は「文字で作った問い合わせを実行する」だけで、それ自体が安全にするわけではない（過去問 No.5 の誤りの選択肢）。</li>
+</ul>
+<h3>権限を守る問い合わせ</h3>
+<div class="scroll"><table><thead><tr><th>書き方</th><th>見られない項目があったとき</th></tr></thead><tbody><tr><td><code>WITH USER_MODE</code></td><td>実行ユーザーの権限（オブジェクト・項目・共有）で問い合わせる。今の推奨</td></tr><tr><td><code>WITH SECURITY_ENFORCED</code></td><td><strong>エラーになる</strong>（例外）。共有（どのレコードか）は見ない</td></tr><tr><td><code>Security.stripInaccessible( )</code></td><td><strong>黙ってその項目を取り除く</strong>。エラーにしたくないときはこれ（過去問 No.26）</td></tr></tbody></table></div>
+<h3>SOSL：複数のオブジェクトを語で探す</h3>
+<div class="box">List&lt;List&lt;SObject&gt;&gt; found = [FIND &#x27;Acme&#x27; IN ALL FIELDS RETURNING Account(Name), Contact(LastName)];</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>List&lt;List&lt;SObject&gt;&gt;</code></td><td>―</td><td>「一覧の一覧」。オブジェクトごとに1つずつ結果の一覧が入る。<code>SObject</code>＝どのオブジェクトのレコードでもよい型</td></tr><tr><td><code>FIND &#x27;Acme&#x27;</code></td><td>ファインド</td><td>Acme という語を探す</td></tr><tr><td><code>IN ALL FIELDS</code></td><td>―</td><td>すべての項目の中から</td></tr><tr><td><code>RETURNING Account(Name), Contact(LastName)</code></td><td>リターニング</td><td>取引先（Name を返す）と取引先責任者（LastName を返す）から</td></tr></tbody></table></div>
+<ul class="plain">
+<li>SOQL は「1つのオブジェクトを条件で絞る」、SOSL は「<strong>複数のオブジェクトを語で横断して探す</strong>」。</li>
+</ul>
+</section>
+<section id="s6" data-t="5. DML：データを保存する">
+<h2>5. DML：データを保存する</h2>
+<div class="box">insert acc;
+update acc;
+delete acc;
+upsert acc Order_No__c;</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>insert acc;</code></td><td>インサート</td><td>acc を新しく作る</td></tr><tr><td><code>update acc;</code></td><td>アップデート</td><td>acc を直す</td></tr><tr><td><code>delete acc;</code></td><td>デリート</td><td>acc を消す</td></tr><tr><td><code>upsert acc Order_No__c;</code></td><td>アップサート</td><td>外部 ID の項目 <code>Order_No__c</code> で探し、あれば直し、なければ作る</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong><code>upsert</code> と外部 ID は「他のシステムの番号で、Salesforce のレコードに正しく突き合わせる」ための組み合わせ</strong>（過去問 No.30・No.83）。外部 ID に「ユニーク」を付けると重複も防げる。</li>
+</ul>
+<h3>一部だけ失敗してもよいとき</h3>
+<div class="box">Database.SaveResult[] results = Database.insert(tasks, false);
+for (Database.SaveResult r : results) {
+    if (!r.isSuccess()) { /* 失敗した1件の理由を r.getErrors() で見る */ }
+}</div>
+<p><strong>1行目</strong>＝「tasks を、全部か無しかではない形で作り、1件ずつの結果を results に入れる」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>Database.SaveResult</code></td><td>セーブリザルト</td><td>保存の結果1件分の型</td></tr><tr><td><code>[]</code></td><td>―</td><td>型の後ろの <code>[]</code> ＝「その一覧」（<code>List&lt;…&gt;</code> と同じ意味）</td></tr><tr><td><code>results =</code></td><td>―</td><td>結果の一覧 results に入れる</td></tr><tr><td><code>Database.insert(tasks, false)</code></td><td>―</td><td>tasks を作る。<strong>2つ目の <code>false</code>＝「全部か無しか」にしない</strong></td></tr></tbody></table></div>
+<p><strong>2行目</strong>＝結果を1件ずつ r に入れて繰り返す。</p>
+<p><strong>3行目</strong></p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td><code>!r.isSuccess()</code></td><td>r が成功で<strong>ない</strong>なら（<code>!</code>＝でない）</td></tr><tr><td><code>/* … */</code></td><td>説明書き。本物のコードではここに失敗の処理を書く</td></tr><tr><td><code>r.getErrors()</code></td><td>失敗の理由を取り出す</td></tr></tbody></table></div>
+<ul class="plain">
+<li><code>insert tasks;</code> は、1件でも失敗すると<strong>全部が取り消され、例外が出る</strong>。</li>
+<li><code>Database.insert(tasks, false)</code> は、<strong>成功した分は保存し、失敗した分だけを結果で返す</strong>（部分的な成功・過去問 No.2）。</li>
+<li>try-catch は「例外を受け止める」だけで、取り消された保存は戻らない。</li>
+</ul>
+<h3>例外が出たら、全部取り消し</h3>
+<div class="box">for (Integer i = 0; i &lt; 500; i++) {
+    insert new Account(Name = &#x27;A&#x27; + i);
+}</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td><code>for (Integer i = 0; i &lt; 500; i++)</code></td><td>500 回繰り返す（§3）</td></tr><tr><td><code>insert</code></td><td>作る。<strong>ループの中にあるので 500 回の保存</strong></td></tr><tr><td><code>new Account(Name = &#x27;A&#x27; + i)</code></td><td>取引先を新しく1件作る。かっこの中で項目に値を入れる。<code>&#x27;A&#x27; + i</code>＝「A0」「A1」…</td></tr></tbody></table></div>
+<ul class="plain">
+<li>保存（DML）の上限は 150 回。<strong>151 回目で上限の例外が出る。上限の例外は受け止められず、そのトランザクションの保存はすべて取り消される。</strong> 「150件だけ入る」ではなく「0件」（過去問 No.59）。</li>
+<li>途中まで戻したいときは <code>Savepoint sp = Database.setSavepoint();</code>（ここまでの印を付ける）と <code>Database.rollback(sp);</code>（印まで戻す）を使う。</li>
+</ul>
+</section>
+<section id="s7" data-t="6. ガバナ制限が当たるコードの見分け方">
+<h2>6. ガバナ制限が当たるコードの見分け方</h2>
+<p><strong>問題のコードを見たら、まずループ（<code>for</code>）を探し、その中に <code>[SELECT</code> か <code>insert</code>・<code>update</code>・<code>delete</code> があるかを見る。</strong> あれば、ほぼそれが答え。</p>
+<div class="scroll"><table><thead><tr><th>上限（1つのトランザクション）</th><th>同期</th><th>非同期（Batch・future・Queueable）</th></tr></thead><tbody><tr><td>SOQL の回数</td><td>100</td><td>200</td></tr><tr><td>SOQL で取れるレコードの数</td><td>50,000</td><td>50,000</td></tr><tr><td>DML の回数</td><td>150</td><td>150</td></tr><tr><td>DML で処理するレコードの数</td><td>10,000</td><td>10,000</td></tr><tr><td>CPU の時間</td><td>10 秒</td><td>60 秒</td></tr><tr><td>メモリ（ヒープ）</td><td>10 MB</td><td>25 MB</td></tr><tr><td>コールアウトの回数</td><td>100</td><td>100</td></tr><tr><td>@future の呼び出し</td><td>50</td><td>Batch・future の中からは 0、Queueable の中からは 50</td></tr></tbody></table></div>
+<p>メモリは 2026-12-05 の公式の文書で 10 MB／25 MB。古い教材・過去問では 6 MB／12 MB と書かれていることがある。</p>
+<h3>悪い形（過去問 No.5）</h3>
+<div class="box">for (Account a : Trigger.new) {
+    List&lt;Opportunity&gt; opps = [SELECT Id FROM Opportunity WHERE AccountId = :a.Id];
+    if (opps.size() == 0) { insert new Opportunity(Name = a.Name, AccountId = a.Id); }
+}</div>
+<div class="scroll"><table><thead><tr><th>行</th><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td>1</td><td><code>for (Account a : Trigger.new)</code></td><td>保存しようとしている取引先を1件ずつ a に入れて繰り返す</td></tr><tr><td>2</td><td><code>List&lt;Opportunity&gt; opps =</code></td><td>商談の一覧 opps に入れる</td></tr><tr><td>2</td><td><code>[SELECT Id FROM Opportunity WHERE AccountId = :a.Id]</code></td><td><strong>ループの中の問い合わせ</strong>。a の商談を探す。<code>:a.Id</code>＝a の Id を差し込む</td></tr><tr><td>3</td><td><code>if (opps.size() == 0)</code></td><td>opps の件数が 0 なら。<code>size()</code>＝件数</td></tr><tr><td>3</td><td><code>insert new Opportunity(Name = a.Name, AccountId = a.Id);</code></td><td><strong>ループの中の保存</strong>。商談を作り、名前は取引先の名前、親は a</td></tr></tbody></table></div>
+<p>200 件まとめて来ると、問い合わせが 200 回（上限 100）になって落ちる。</p>
+<h3>良い形（バルク化）</h3>
+<div class="box">Set&lt;Id&gt; hasOpp = new Set&lt;Id&gt;();
+for (Opportunity o : [SELECT AccountId FROM Opportunity WHERE AccountId IN :Trigger.newMap.keySet()]) {
+    hasOpp.add(o.AccountId);
+}
+List&lt;Opportunity&gt; toInsert = new List&lt;Opportunity&gt;();
+for (Account a : Trigger.new) {
+    if (!hasOpp.contains(a.Id)) { toInsert.add(new Opportunity(Name = a.Name, AccountId = a.Id)); }
+}
+insert toInsert;</div>
+<div class="scroll"><table><thead><tr><th>行</th><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td>1</td><td><code>Set&lt;Id&gt; hasOpp = new Set&lt;Id&gt;();</code></td><td>「商談がある取引先の ID」を集める空の集まり</td></tr><tr><td>2</td><td><code>[SELECT AccountId FROM Opportunity WHERE AccountId IN :…]</code></td><td><strong>問い合わせはここの1回だけ</strong>。全取引先の商談をまとめて取る</td></tr><tr><td>2</td><td><code>Trigger.newMap.keySet()</code></td><td>保存しようとしている取引先の ID の集まり（対応表 newMap の鍵の集まり）</td></tr><tr><td>3</td><td><code>hasOpp.add(o.AccountId);</code></td><td>商談の親の ID を集まりに足す。<code>add</code>＝足す</td></tr><tr><td>5</td><td><code>List&lt;Opportunity&gt; toInsert = new List&lt;Opportunity&gt;();</code></td><td>作る商談を貯める空の一覧</td></tr><tr><td>6</td><td><code>for (Account a : Trigger.new)</code></td><td>取引先を1件ずつ</td></tr><tr><td>7</td><td><code>!hasOpp.contains(a.Id)</code></td><td>集まりに a の ID が<strong>含まれていない</strong>なら（<code>contains</code>＝含む）</td></tr><tr><td>7</td><td><code>toInsert.add(new Opportunity(…))</code></td><td><strong>ここでは保存せず、一覧に貯めるだけ</strong></td></tr><tr><td>9</td><td><code>insert toInsert;</code></td><td><strong>保存はここの1回だけ</strong></td></tr></tbody></table></div>
+<ul class="plain">
+<li>この「<strong>前に1回まとめて引く → ループでは貯めるだけ → 後で1回まとめて保存</strong>」が<strong>バルク化</strong>。PD1 でいちばん多く問われる形。</li>
+<li>トリガーは、データローダなどで<strong>一度に最大200件ずつ</strong>まとめて呼ばれる。画面から1件ずつ試すと動くのに、一括の取り込みで落ちるのはこのため（過去問 No.5）。</li>
+</ul>
+</section>
+<section id="s8" data-t="7. トリガー">
+<h2>7. トリガー</h2>
+<div class="box">trigger AccountTrigger on Account (before insert, before update, after insert) {
+    if (Trigger.isBefore) {
+        AccountHandler.setDefaults(Trigger.new);
+    } else if (Trigger.isAfter &amp;&amp; Trigger.isInsert) {
+        AccountHandler.createTasks(Trigger.new);
+    }
+}</div>
+<p><strong>1行目</strong>＝「取引先の、作る前・直す前・作った後に動くトリガー AccountTrigger」</p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>trigger</code></td><td>トリガー</td><td>ここからトリガー</td></tr><tr><td><code>AccountTrigger</code></td><td>―</td><td>トリガーの名前（自由）</td></tr><tr><td><code>on Account</code></td><td>オン</td><td>取引先のレコードで動く</td></tr><tr><td><code>(before insert, before update, after insert)</code></td><td>―</td><td>動くタイミング。<code>before</code>＝保存の前、<code>after</code>＝保存の後。<code>insert</code>・<code>update</code>・<code>delete</code>・<code>undelete</code> と組み合わせる</td></tr></tbody></table></div>
+<p><strong>2行目以降</strong></p>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td><code>if (Trigger.isBefore)</code></td><td>いま「保存の前」なら</td></tr><tr><td><code>AccountHandler.setDefaults(Trigger.new);</code></td><td>別のクラス AccountHandler の setDefaults を、保存しようとしている一覧を渡して呼ぶ（値を直す・止める）</td></tr><tr><td><code>else if (Trigger.isAfter &amp;&amp; Trigger.isInsert)</code></td><td>そうでなく「保存の後」かつ「作成」なら</td></tr><tr><td><code>AccountHandler.createTasks(Trigger.new);</code></td><td>関連の ToDo を作る処理を呼ぶ</td></tr></tbody></table></div>
+<h3>中で使える値（コンテキスト変数）</h3>
+<div class="scroll"><table><thead><tr><th>名前</th><th>中身</th><th>無いとき</th></tr></thead><tbody><tr><td><code>Trigger.new</code></td><td>保存しようとしている新しい値の一覧</td><td>delete では null</td></tr><tr><td><code>Trigger.old</code></td><td>変更前の値の一覧</td><td><strong>insert では null</strong>（過去問 No.82）</td></tr><tr><td><code>Trigger.newMap</code></td><td>ID → 新しい値</td><td><strong>before insert では null</strong>（まだ ID が無い）</td></tr><tr><td><code>Trigger.oldMap</code></td><td>ID → 変更前の値</td><td>insert では null</td></tr><tr><td><code>Trigger.isBefore</code>・<code>isAfter</code>・<code>isInsert</code>・<code>isUpdate</code>・<code>isDelete</code></td><td>いまどのタイミングか（true か false）</td><td>―</td></tr></tbody></table></div>
+<h3>before と after の使い分け</h3>
+<ul class="plain">
+<li><strong>before</strong>：<code>Trigger.new</code> のレコードの項目を<strong>そのまま書き換えれば保存される</strong>（<code>update</code> は要らない）。保存を止めるのは <code>record.addError(&#x27;理由&#x27;)</code>（過去問 No.62）。<strong>作成を止めたいなら before insert。</strong> after では、もう保存されている。</li>
+<li><strong>after</strong>：レコードの ID が決まっている。<strong>関連する別のレコードを作る</strong>（ToDo など）のはこちら（過去問 No.2）。after で自分自身を直すには <code>update</code> が要り、もう一度トリガーが動く。</li>
+<li><strong>削除を止めたいなら before delete</strong>（過去問 No.72）。入力規則は作成と更新でしか動かない。</li>
+</ul>
+<h3>トリガーの決まりごと</h3>
+<ul class="plain">
+<li><strong>1つのオブジェクトにトリガーは1つ。</strong> 同じオブジェクト・同じタイミングのトリガーが複数あると、<strong>どれが先に動くかは保証されない</strong>（過去問 No.39・No.94）。</li>
+<li><strong>中身はクラス（ハンドラー）に出す。</strong> トリガーには振り分けだけを書く（上の例の形・過去問 No.94）。</li>
+<li><strong>何度も動いてしまうのを止めるには、クラスの <code>static</code> 変数で「もう動いた」の印を付ける。</strong> <code>static</code> の値は、そのトランザクションの間ずっと残る（過去問 No.43）。</li>
+<li><strong>トリガーの中から外のシステムを直接呼ぶ（コールアウト）ことはできない。</strong> <code>@future(callout=true)</code> か Queueable で後から呼ぶ（過去問 No.85）。</li>
+</ul>
+<h3>保存の順番（主なもの）</h3>
+<p>1. 新しい値を読み込む</p>
+<p>2. システムの検証（必須・型・桁）</p>
+<p>3. 保存前のレコードトリガーフロー</p>
+<p>4. <strong>before トリガー</strong></p>
+<p>5. もう一度システムの検証、<strong>入力規則</strong></p>
+<p>6. 重複ルール</p>
+<p>7. 保存（まだ確定していない）</p>
+<p>8. <strong>after トリガー</strong></p>
+<p>9. 割り当てルール・自動応答ルール</p>
+<p>10. ワークフロールール（項目の自動更新があれば、update のトリガーがもう1回動く）</p>
+<p>11. 保存後のレコードトリガーフロー</p>
+<p>12. 親の<strong>積み上げ集計項目</strong>の再計算（親のトリガーが動く・過去問 No.91）</p>
+<p>13. 条件に基づく共有の再計算</p>
+<p>14. 確定（コミット）</p>
+<p>15. 確定の後の処理（メールの送信など）</p>
+<p>細部は公式の「Triggers and Order of Execution」。試験では「before トリガーと入力規則はどちらが先か」（before トリガーが先）のような前後が問われる。</p>
+</section>
+<section id="s9" data-t="8. クラスの書き方">
+<h2>8. クラスの書き方</h2>
+<div class="box">public with sharing class AccountService {
+    private static Integer callCount = 0;
+    private final Decimal creditAmount;
+
+    public AccountService(Decimal amount) {
+        creditAmount = amount;
+    }
+    public static List&lt;Account&gt; findByName(String n) {
+        return [SELECT Id FROM Account WHERE Name = :n];
+    }
+}</div>
+<div class="scroll"><table><thead><tr><th>行</th><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td>1</td><td><code>public</code></td><td>組織の中のほかのコードから使える</td></tr><tr><td>1</td><td><code>with sharing</code></td><td>実行ユーザーの共有を守る（見えるレコードだけを扱う）</td></tr><tr><td>1</td><td><code>class AccountService</code></td><td>AccountService という名前のクラス</td></tr><tr><td>2</td><td><code>private</code></td><td>このクラスの中だけで使う</td></tr><tr><td>2</td><td><code>static Integer callCount = 0;</code></td><td>クラスに1つだけの整数 callCount。<strong>トランザクションの間ずっと残る</strong></td></tr><tr><td>3</td><td><code>final Decimal creditAmount;</code></td><td>小数 creditAmount。<strong>一度だけ値を入れられる</strong></td></tr><tr><td>5</td><td><code>public AccountService(Decimal amount)</code></td><td><strong>クラスと同じ名前のメソッド＝コンストラクタ</strong>。<code>new AccountService(100)</code> で作るときに動く。amount に渡された値が入る</td></tr><tr><td>6</td><td><code>creditAmount = amount;</code></td><td>final に値を入れる（入れられるのは宣言のときか、ここだけ）</td></tr><tr><td>8</td><td><code>public static List&lt;Account&gt; findByName(String n)</code></td><td>static のメソッド findByName。答えは取引先の一覧。文字 n を受け取る</td></tr><tr><td>9</td><td><code>return [SELECT Id FROM Account WHERE Name = :n];</code></td><td>名前が n の取引先を問い合わせ、その結果を答えとして返す</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong><code>static</code> のメソッドは <code>クラス名.メソッド名( )</code> で呼ぶ</strong>（<code>AccountService.findByName(&#x27;x&#x27;)</code>）。<code>static</code> が無いものは <code>new</code> で作ってから呼ぶ。</li>
+<li><strong><code>final</code> は「一度だけ値を入れられる」</strong>（過去問 No.65）。<code>static</code> だけでは値は変えられてしまう。</li>
+<li><code>global</code> は、パッケージの外からも見える。</li>
+</ul>
+<h3>共有（どのレコードが見えるか）</h3>
+<div class="scroll"><table><thead><tr><th>書き方</th><th>動き</th></tr></thead><tbody><tr><td><code>with sharing</code></td><td>実行ユーザーの共有を守る（見えるレコードだけ）（過去問 No.48・No.84）</td></tr><tr><td><code>without sharing</code></td><td>共有を無視して全部見える</td></tr><tr><td><code>inherited sharing</code></td><td>呼び出し元に合わせる。入口として直接呼ばれたときは with sharing として動く</td></tr><tr><td>何も書かない</td><td>呼び出し元の設定のまま動く（過去問 No.4）。安全のため、入口になるクラスには明示して書くのが推奨</td></tr></tbody></table></div>
+<ul class="plain">
+<li><code>with sharing</code> が守るのは「<strong>どのレコード</strong>か」（共有）。「<strong>どの項目</strong>か」（項目レベルのセキュリティ）は守らない。項目は §4 の <code>WITH USER_MODE</code>・<code>stripInaccessible</code> で守る。</li>
+</ul>
+<h3>継承とインターフェース</h3>
+<div class="box">public virtual class Payment {
+    public virtual void makePayment(Decimal amount) { ... }
+}
+public class CreditCardPayment extends Payment {
+    public override void makePayment(Decimal amount) { ... }
+}
+public class MyMock implements HttpCalloutMock { ... }</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>virtual class Payment</code></td><td>バーチャル</td><td>受け継いでよいクラス Payment</td></tr><tr><td><code>virtual void makePayment(Decimal amount)</code></td><td>―</td><td>上書きしてよいメソッド。答えは返さない（<code>void</code>）</td></tr><tr><td><code>CreditCardPayment extends Payment</code></td><td>エクステンズ</td><td>Payment を<strong>受け継ぐ</strong>クラス</td></tr><tr><td><code>override void makePayment(…)</code></td><td>オーバーライド</td><td>受け継いだメソッドを<strong>上書きする</strong></td></tr><tr><td><code>MyMock implements HttpCalloutMock</code></td><td>インプリメンツ</td><td>約束（インターフェース）HttpCalloutMock を<strong>満たす</strong>クラス</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong>クラスを受け継ぐのは <code>extends</code>、インターフェース（「このメソッドを持つこと」という約束）を満たすのは <code>implements</code></strong>（過去問 No.38・No.81）。</li>
+<li>受け継げるのは <code>virtual</code> か <code>abstract</code> が付いたクラスだけ。</li>
+</ul>
+<h3>例外（エラー）の受け止め方</h3>
+<div class="box">try {
+    acc = [SELECT Id FROM Account WHERE CreatedDate &gt; TODAY];
+} catch (QueryException ex) {
+    System.debug(&#x27;Query Exception.&#x27;);
+} finally {
+    System.debug(&#x27;Done.&#x27;);
+}</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td><code>try { … }</code></td><td>トライ</td><td>やってみる</td></tr><tr><td><code>WHERE CreatedDate &gt; TODAY</code></td><td>―</td><td>作成日が今日より後（＝無いはず。0件だと1件の箱 acc に入れられず例外が出る）</td></tr><tr><td><code>catch (QueryException ex)</code></td><td>キャッチ</td><td>問い合わせの例外が起きたら受け止める。ex は起きた例外を入れる箱</td></tr><tr><td><code>System.debug(&#x27;…&#x27;)</code></td><td>デバッグ</td><td>デバッグログに文字を書く</td></tr><tr><td><code>finally { … }</code></td><td>ファイナリー</td><td>例外があってもなくても、最後に必ずやる</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong>合う種類の <code>catch</code> が1つだけ動き、<code>finally</code> は必ず動く</strong>（過去問 No.64）。この例なら「Query Exception.」「Done.」の順に出る。</li>
+<li>自分で例外の種類を作るときは <code>extends Exception</code> で、名前は <code>Exception</code> で終える。</li>
+<li><strong>ガバナ制限の例外は <code>catch</code> で受け止められない。</strong></li>
+</ul>
+</section>
+<section id="s10" data-t="9. 後で動かす処理">
+<h2>9. 後で動かす処理（非同期）</h2>
+<div class="scroll"><table><thead><tr><th>種類</th><th>書き方</th><th>向いている場面</th><th>試験で問われる決まり</th></tr></thead><tbody><tr><td>@future</td><td><code>@future</code> を付けた <code>static void</code> のメソッド。外を呼ぶなら <code>@future(callout=true)</code></td><td>軽い処理を後で、トリガーからのコールアウト</td><td>渡せるのは基本の型（文字・数・ID）とその一覧だけ。レコードそのものは渡せない</td></tr><tr><td>Queueable</td><td><code>implements Queueable</code>、<code>System.enqueueJob(new X())</code> で登録</td><td>レコードを渡したい・次の処理をつなげたい・状態を見たい</td><td>登録するとジョブの ID が返る。状態は AsyncApexJob を問い合わせるか「Apex ジョブ」の画面で見る（過去問 No.29）</td></tr><tr><td>Batch</td><td><code>implements Database.Batchable</code>（start・execute・finish の3つ）、<code>Database.executeBatch(new X(), 200)</code></td><td>何万件ものレコードの一括の処理</td><td><strong>execute の1回ごとに上限がリセット</strong>され、非同期の上限が使われる（過去問 No.28）。200 は1回の execute に渡す件数</td></tr><tr><td>Schedulable</td><td><code>implements Schedulable</code>、<code>System.schedule(名前, 時刻の式, new X())</code></td><td>毎日○時に動かす</td><td>Batch を決まった時刻に起動するのによく使う</td></tr></tbody></table></div>
+<p>読み方：<code>enqueue</code>（エンキュー）＝順番待ちの列に入れる。<code>execute</code>（エグゼキュート）＝実行する。<code>schedule</code>（スケジュール）＝時刻を決めて予約する。</p>
+<ul class="plain">
+<li>「数千件の取り込みのたびに、1件ずつ外のシステムへ送る」なら、トリガーから Queueable（過去問 No.85）。@future は1つの処理で50回までなので、数千件には足りない。</li>
+<li>状態を見る場所：「Apex ジョブ」の画面・AsyncApexJob・開発者コンソール（過去問 No.53）。フレックスキューは<strong>待っている Batch の順番</strong>を並べ替える画面。</li>
+</ul>
+</section>
+<section id="s11" data-t="10. テスト">
+<h2>10. テスト</h2>
+<div class="box">@isTest
+private class LeadTriggerTest {
+    @testSetup static void setup() {
+        insert new Account(Name = &#x27;Test&#x27;);
+    }
+    @isTest static void createsTask() {
+        Lead l = new Lead(LastName = &#x27;Test&#x27;, Company = &#x27;X&#x27;);
+        Test.startTest();
+        insert l;
+        Test.stopTest();
+        Assert.areEqual(1, [SELECT COUNT() FROM Task WHERE WhoId = :l.Id]);
+    }
+}</div>
+<div class="scroll"><table><thead><tr><th>行</th><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td>1</td><td><code>@isTest</code></td><td>下のクラスは<strong>テスト専用</strong>という札</td></tr><tr><td>2</td><td><code>private class LeadTriggerTest</code></td><td>テストのクラス</td></tr><tr><td>3</td><td><code>@testSetup static void setup()</code></td><td><strong>各テストの前に毎回用意されるデータ</strong>を作るメソッド</td></tr><tr><td>4</td><td><code>insert new Account(Name = &#x27;Test&#x27;);</code></td><td>テスト用の取引先を作る</td></tr><tr><td>6</td><td><code>@isTest static void createsTask()</code></td><td>テストの1本。名前は「ToDo を作るか」</td></tr><tr><td>7</td><td><code>Lead l = new Lead(LastName = &#x27;Test&#x27;, Company = &#x27;X&#x27;);</code></td><td>テスト用のリードを1件、まだ保存せずに作る</td></tr><tr><td>8</td><td><code>Test.startTest();</code></td><td><strong>ここから上限が新しく数え直される</strong></td></tr><tr><td>9</td><td><code>insert l;</code></td><td>リードを保存＝<strong>トリガーが実際に動く</strong></td></tr><tr><td>10</td><td><code>Test.stopTest();</code></td><td><strong>後で動く処理（非同期）は、ここで実行し終わる</strong></td></tr><tr><td>11</td><td><code>Assert.areEqual(1, …)</code></td><td>「1 と等しいはず」を確かめる。違えばテストは失敗</td></tr><tr><td>11</td><td><code>[SELECT COUNT() FROM Task WHERE WhoId = :l.Id]</code></td><td>そのリードに付いた ToDo の件数</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong><code>@isTest</code> をクラスに付けると、そのクラスはテスト専用になり、本番の上限（コードの量）やカバー率の計算から外れる</strong>（過去問 No.7）。テストのデータを作る共通のクラス（テストデータファクトリ）にも付ける。</li>
+<li><strong>テストは既定で組織の本物のデータが見えない。</strong> データはテストの中で作る。<code>@isTest(SeeAllData=true)</code> で見えるようにできるが、環境によって結果が変わるので推奨されない（過去問 No.42）。</li>
+<li><strong>CSV で用意したデータは、静的リソースに置いて <code>Test.loadData( )</code> で読み込む</strong>と、コードが短くて済む（過去問 No.3・No.42）。</li>
+<li>結果の確かめは <code>Assert.areEqual(期待, 実際)</code>（新しい書き方）か <code>System.assertEquals( )</code>。確かめが無くてもデプロイは失敗しないが、テストとしての意味が無い（過去問 No.40）。</li>
+</ul>
+<h3>本番に出すための条件</h3>
+<ul class="plain">
+<li><strong>組織全体の Apex のカバー率が 75% 以上</strong>で、<strong>すべてのテストが成功</strong>していること。</li>
+<li><strong>トリガーは1つずつ、最低1行は実行されていること。</strong> ヘルパーのクラスを直接呼ぶだけのテストでは、トリガーは 0% のままで、デプロイは失敗する（過去問 No.40・No.51・No.77）。トリガーを動かすには、テストの中で実際に insert や update をする（上の例の 9 行目）。</li>
+</ul>
+<h3>外のシステムを呼ぶコードのテスト</h3>
+<ul class="plain">
+<li>テストの中では本当の外部呼び出しはできない。<strong>偽の応答を返すクラスを作り、<code>Test.setMock( )</code> で差し込む。</strong></li>
+<li>REST（HTTP）なら <code>HttpCalloutMock</code> を、SOAP なら <code>WebServiceMock</code> を <strong>implements</strong> する（過去問 No.38）。</li>
+</ul>
+<h3>Visualforce のコントローラーのテスト</h3>
+<div class="box">PageReference pageRef = Page.MyWizard;
+Test.setCurrentPage(pageRef);
+ApexPages.currentPage().getParameters().put(&#x27;input&#x27;, &#x27;TestValue&#x27;);
+String nextPage = controller.save().getUrl();</div>
+<div class="scroll"><table><thead><tr><th>行</th><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td>1</td><td><code>PageReference pageRef = Page.MyWizard;</code></td><td>画面 MyWizard を指す札 pageRef を作る</td></tr><tr><td>2</td><td><code>Test.setCurrentPage(pageRef);</code></td><td>テストの中の「いまの画面」をそれにする</td></tr><tr><td>3</td><td><code>ApexPages.currentPage().getParameters()</code></td><td>いまの画面の URL の値の対応表</td></tr><tr><td>3</td><td><code>.put(&#x27;input&#x27;, &#x27;TestValue&#x27;)</code></td><td>そこに「input＝TestValue」を入れる（<code>put</code>＝入れる）</td></tr><tr><td>4</td><td><code>controller.save()</code></td><td>画面の処理 save を呼ぶ。答えは次の画面の札</td></tr><tr><td>4</td><td><code>.getUrl()</code></td><td>その札の URL を取り出す。<strong><code>.</code> が続くときは左から順に</strong>呼ぶ</td></tr></tbody></table></div>
+<ul class="plain">
+<li>PageReference はレコードではないので <code>insert</code> できない（過去問 No.57）。</li>
+</ul>
+</section>
+<section id="s12" data-t="11. 画面の部品：LWC・Aura・Visualforce の見分け方">
+<h2>11. 画面の部品：LWC・Aura・Visualforce の見分け方</h2>
+<p>まず、<strong>どの技術のコードか</strong>を見分ける。見分けられれば、誤りの選択肢の多くが消える。</p>
+<div class="scroll"><table><thead><tr><th>見た目</th><th>技術</th></tr></thead><tbody><tr><td><code>import ... from &#x27;lwc&#x27;</code>、<code>&lt;lightning-button&gt;</code>（ハイフンでつなぐ）</td><td><strong>LWC</strong>（Lightning Web コンポーネント。今の推奨）</td></tr><tr><td><code>&lt;aura:component&gt;</code>、<code>&lt;lightning:button&gt;</code>（コロンでつなぐ）、<code>component.get(&quot;v.x&quot;)</code></td><td><strong>Aura</strong>（ひとつ前の世代）</td></tr><tr><td><code>&lt;apex:page&gt;</code>、<code>{!save}</code></td><td><strong>Visualforce</strong>（Classic の時代の画面）</td></tr></tbody></table></div>
+<h3>LWC</h3>
+<div class="box">import { LightningElement, api, wire } from &#x27;lwc&#x27;;
+import getAccounts from &#x27;@salesforce/apex/AccountController.getAccounts&#x27;;
+
+export default class AccountList extends LightningElement {
+    @api recordId;
+    searchTerm = &#x27;&#x27;;
+    @wire(getAccounts, { searchTerm: &#x27;$searchTerm&#x27; })
+    accounts;
+    handleNext() {
+        this.dispatchEvent(new CustomEvent(&#x27;next&#x27;));
+    }
+}</div>
+<div class="scroll"><table><thead><tr><th>行</th><th>書いてあるもの</th><th>読み</th><th>意味</th></tr></thead><tbody><tr><td>1</td><td><code>import { … } from &#x27;lwc&#x27;;</code></td><td>インポート</td><td>LWC の部品を使えるように取り込む。<code>{ }</code> の中は取り込む物の名前</td></tr><tr><td>2</td><td><code>import getAccounts from &#x27;@salesforce/apex/AccountController.getAccounts&#x27;;</code></td><td>―</td><td><strong>Apex のメソッドを取り込み、getAccounts という名前で使う</strong></td></tr><tr><td>4</td><td><code>export default class AccountList extends LightningElement</code></td><td>エクスポート</td><td>この部品 AccountList を外に出す。LightningElement を受け継ぐ</td></tr><tr><td>5</td><td><code>@api recordId;</code></td><td>エーピーアイ</td><td><strong>親や画面から値を受け取れる</strong>項目 recordId</td></tr><tr><td>6</td><td><code>searchTerm = &#x27;&#x27;;</code></td><td>―</td><td>検索の語。最初は空の文字</td></tr><tr><td>7</td><td><code>@wire(getAccounts, { searchTerm: &#x27;$searchTerm&#x27; })</code></td><td>ワイヤー</td><td><strong>Apex の getAccounts の結果を自動で受け取る</strong>。2つ目は渡す値で、<code>{ 名前: 値 }</code> の形。<code>$</code> 付き＝値が変わるたびに呼び直す</td></tr><tr><td>8</td><td><code>accounts;</code></td><td>―</td><td>受け取った結果が入る場所</td></tr><tr><td>9</td><td><code>handleNext()</code></td><td>―</td><td>ボタンなどで呼ばれる処理</td></tr><tr><td>10</td><td><code>this.dispatchEvent(new CustomEvent(&#x27;next&#x27;));</code></td><td>ディスパッチ</td><td>この部品から「next」という知らせを<strong>親へ送る</strong></td></tr></tbody></table></div>
+<div class="box">public with sharing class AccountController {
+    @AuraEnabled(cacheable=true)
+    public static List&lt;Account&gt; getAccounts(String searchTerm) { ... }
+}</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td><code>@AuraEnabled</code></td><td><strong>画面（LWC・Aura）から呼んでよい</strong>という札</td></tr><tr><td><code>(cacheable=true)</code></td><td>結果を画面側にためてよい。<strong><code>@wire</code> で使うなら必須</strong></td></tr><tr><td><code>public static</code></td><td>画面から呼ぶメソッドは static</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong>画面から Apex を呼ぶには、Apex のメソッドに <code>@AuraEnabled</code> を付け、<code>static</code> にする</strong>（過去問 No.10・No.86）。</li>
+<li><strong><code>@wire</code> でつなぐなら <code>@AuraEnabled(cacheable=true)</code> が要る</strong>（過去問 No.69）。cacheable のメソッドの中では保存（DML）できない。保存するメソッドは <code>@wire</code> ではなく、ボタンを押したときなどに呼ぶ（命令的な呼び出し）。</li>
+<li><code>@wire</code> の2つ目は <code>{ 名前: 値 }</code> の形で渡す（過去問 No.36）。</li>
+<li><strong>子から親へ知らせるのはカスタムイベント</strong>（<code>CustomEvent</code> を <code>dispatchEvent</code>）。<strong>親から子へは <code>@api</code> の値</strong>で渡す（過去問 No.78）。</li>
+<li><strong>Lightning データサービス</strong>（<code>lightning-record-form</code> など）は、Apex を書かずに1件のレコードを読み書きし、<strong>共有と項目の権限を自動で守る</strong>（過去問 No.76）。</li>
+<li>静的リソースは <code>@salesforce/resourceUrl</code>、ファイルの画像は <code>@salesforce/contentAssetUrl</code> で取り込める（過去問 No.92）。</li>
+<li>LWC の MVC での役割：HTML＝見た目（ビュー）、JavaScript と Apex＝制御（コントローラー）、XML＝置ける場所などの設定（過去問 No.66）。</li>
+</ul>
+<h3>Aura</h3>
+<ul class="plain">
+<li>フローを Aura に埋め込むのは <code>&lt;lightning:flow&gt;</code>（過去問 No.1）。</li>
+<li>JavaScript を書けるのは <strong>controller・helper・renderer</strong> の3つ（過去問 No.32）。</li>
+<li>イベントを起こすのは <code>event.fire()</code>（過去問 No.18）。アプリケーションイベントの伝わり方は capture → bubble → default（過去問 No.89）。</li>
+<li>サーバーの結果を画面側にためるのは <code>action.setStorable()</code>（過去問 No.22）。</li>
+</ul>
+<h3>Visualforce</h3>
+<div class="box">&lt;apex:page standardController=&quot;Account&quot; extensions=&quot;AccountExt&quot;&gt;
+&lt;apex:page standardController=&quot;Account&quot; recordSetVar=&quot;accs&quot;&gt;
+&lt;apex:page renderAs=&quot;pdf&quot;&gt;
+&lt;apex:pageMessages /&gt;</div>
+<div class="scroll"><table><thead><tr><th>書いてあるもの</th><th>意味</th></tr></thead><tbody><tr><td><code>&lt;apex:page …&gt;</code></td><td>ここから Visualforce の画面。<code>&lt; &gt;</code> は画面の部品の札（タグ）</td></tr><tr><td><code>standardController=&quot;Account&quot;</code></td><td>取引先の<strong>標準の動き（保存など）</strong>を使う</td></tr><tr><td><code>extensions=&quot;AccountExt&quot;</code></td><td>それに独自の処理 AccountExt を<strong>足す</strong>（コントローラー拡張）</td></tr><tr><td><code>recordSetVar=&quot;accs&quot;</code></td><td><strong>一覧ボタンから複数のレコード</strong>を accs として扱う</td></tr><tr><td><code>renderAs=&quot;pdf&quot;</code></td><td>画面を <strong>PDF として出す</strong></td></tr><tr><td><code>&lt;apex:pageMessages /&gt;</code></td><td>Apex で足したメッセージを出す場所。最後の <code>/&gt;</code> は「中身なしで閉じる」</td></tr></tbody></table></div>
+<ul class="plain">
+<li><strong>標準コントローラーの動きを残したまま、独自の検証や画面の移動を足すのは「コントローラー拡張」</strong>（過去問 No.11）。拡張は <code>public AccountExt(ApexPages.StandardController ctrl)</code> という形のコンストラクタを持つ。</li>
+<li><strong>一覧ボタンから複数のレコードを扱うのは <code>standardController</code> ＋ <code>recordSetVar</code></strong>（過去問 No.56）。</li>
+<li><strong>PDF は <code>renderAs=&quot;pdf&quot;</code></strong>。<code>contentType</code> は「ファイルの種類の名札」を変えるだけで、PDF には変換しない（過去問 No.45）。</li>
+<li><strong>何万件もの一覧は StandardSetController でページを分ける</strong>（過去問 No.54）。</li>
+</ul>
+</section>
+<section id="s13" data-t="12. 道具と組織の種類">
+<h2>12. 道具と組織の種類</h2>
+<div class="scroll"><table><thead><tr><th>やりたいこと</th><th>使うもの</th></tr></thead><tbody><tr><td>デプロイやテストを台本（スクリプト）で自動で流す</td><td><strong>Salesforce CLI</strong>（<code>sf</code> コマンド）（過去問 No.6・No.37）</td></tr><tr><td>ソースを正本にして、使い捨ての開発の組織を作る</td><td><strong>スクラッチ組織</strong>。作るには <strong>Dev Hub</strong> を有効にする（過去問 No.15・No.33）</td></tr><tr><td>本番と同じ設定で、開発者ごとに作業する</td><td><strong>Developer Sandbox</strong>（設定だけを写す）（過去問 No.80）</td></tr><tr><td>本番のデータまで丸ごと写して最終の確認</td><td>Full Sandbox</td></tr><tr><td>問い合わせの遅さを調べる</td><td>開発者コンソールの Query Plan（過去問 No.90）</td></tr><tr><td>何が起きたかを記録する</td><td>デバッグログ。記録の対象はユーザー・Apex クラス・Apex トリガーに設定できる（追跡フラグ・過去問 No.70）</td></tr></tbody></table></div>
+<ul class="plain">
+<li>デバッグログは1つ 20 MB まで、24 時間で消える（公式のヘルプ・2026-12-05 確認）。</li>
+</ul>
+</section>
+<section id="s14" data-t="付録：問題のコードを読む手順">
+<h2>付録：問題のコードを読む手順</h2>
+<p>1. <strong>1行目で何のコードかを見分ける</strong>：<code>trigger</code> ならトリガー、<code>@isTest</code> ならテスト、<code>import ... &#x27;lwc&#x27;</code> なら LWC、<code>&lt;apex:page&gt;</code> なら Visualforce。</p>
+<p>2. <strong>ループを探す</strong>：中に <code>[SELECT</code> や <code>insert</code>・<code>update</code> があれば、ガバナ制限の問題（§6）。</p>
+<p>3. <strong>トリガーなら before か after か</strong>を見る：値を直す・止めるなら before、関連レコードを作るなら after（§7）。</p>
+<p>4. <strong>クラスなら <code>with sharing</code> があるか</strong>を見る（§8）。</p>
+<p>5. <strong>例外が出たら、そのトランザクションの保存は全部取り消し</strong>と考える（§5）。</p>
+<p>6. 迷ったら「<strong>コードを書かずに、標準の機能でできないか</strong>」を考える。PD1 でも、積み上げ集計・入力規則・フローで足りるなら、それが正解のことが多い（過去問 No.9・No.19・No.49）。</p>
+</section>
+</main>
+<footer><p>読了の印はこの端末のブラウザにだけ保存される。別の端末では引き継がれない。</p></footer>
+<script>
+(function(){
+ var KEY='pd1codehtml.read.v1', secs=[].slice.call(document.querySelectorAll('main > section')), read={};
+ try{read=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){read={};}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(read));}catch(e){}}
+ var links={}; [].slice.call(document.querySelectorAll('#tocList a')).forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+ secs.forEach(function(s){
+   var w=document.createElement('div'); w.className='mark';
+   var b=document.createElement('button'); b.type='button'; w.appendChild(b); s.appendChild(w);
+   function paint(){var on=!!read[s.id]; b.setAttribute('aria-pressed',on?'true':'false');
+     b.textContent=on?'\u2713 読んだ':'読んだ'; if(links[s.id]) links[s.id].classList.toggle('done',on);}
+   b.addEventListener('click',function(){read[s.id]=!read[s.id]; if(!read[s.id])delete read[s.id]; save(); paint();});
+   paint();
+ });
+ var tocEl=document.getElementById('toc'), tocBtn=document.getElementById('tocBtn');
+ tocBtn.addEventListener('click',function(){tocEl.open=!tocEl.open; tocBtn.setAttribute('aria-pressed',tocEl.open?'true':'false'); if(tocEl.open)tocEl.scrollIntoView({block:'nearest'});});
+ tocEl.addEventListener('toggle',function(){tocBtn.setAttribute('aria-pressed',tocEl.open?'true':'false');});
+ var now=document.getElementById('now'), prog=document.getElementById('prog'), raf=0;
+ function tick(){raf=0; var h=document.documentElement, mx=h.scrollHeight-h.clientHeight;
+   prog.style.width=(mx>0?Math.min(100,Math.max(0,h.scrollTop/mx*100)):0)+'%';
+   var cur=null,y=h.scrollTop+90; secs.forEach(function(s){if(s.offsetTop<=y)cur=s;});
+   now.textContent=cur?cur.dataset.t:'はじめに';}
+ addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(tick);},{passive:true}); tick();
+})();
+</script>
+</body>
+</html>
