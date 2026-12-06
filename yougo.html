@@ -507,11 +507,13 @@ html{scroll-behavior:smooth}
     <p>ロール階層＝上司は部下のレコードを見られる、という縦の広げ方。共有ルール＝条件や所有者のグループを指定して横に広げる設定。</p></div>
 
   <h3>コードの中でのセキュリティ</h3>
-  <div class="warn"><span class="lab">重要な前提</span>
-    <p><strong>Apexコードは既定で権限を無視する</strong>（システム権限で動く）。つまり「画面では見えない項目も、コードからは読めてしまう」。だから明示的に守る必要がある。これがPD1の出題ポイント。</p></div>
+  <div class="warn"><span class="lab">重要な前提（版で変わった）</span>
+    <p><strong>API 66.0 以前の Apex は、既定で権限を無視する</strong>（システム権限で動く）。つまり「画面では見えない項目も、コードからは読めてしまう」。だから明示的に守る必要があった。<strong>過去問と古い教材はこの前提。</strong></p>
+    <p><strong>API 67.0（Summer '26）以降に保存した Apex は逆</strong>で、既定でユーザーの権限で動き、宣言の無いクラスは with sharing として動く（公式の Apex Developer Guide・2026-12-06 確認）。試験がどちらの前提かは、受ける版の出題範囲で確かめる。どちらの版でも「必ず明示して書く」が正解の方向。</p></div>
 
   <div class="term"><span class="t">with sharing ／ without sharing ／ inherited sharing</span>
-    <p><code>with sharing</code>＝レコードの共有設定を<strong>守る</strong>。<code>without sharing</code>＝<strong>無視する</strong>（既定の挙動）。<code>inherited sharing</code>＝<strong>呼び出し元に従う</strong>。最も安全な既定として推奨される書き方。</p></div>
+    <p><code>with sharing</code>＝レコードの共有設定を<strong>守る</strong>。<code>without sharing</code>＝<strong>無視する</strong>（システムの権限が要るクラスにだけ使う）。<code>inherited sharing</code>＝<strong>呼び出し元に従う</strong>。ただし入口として呼ばれたとき（LWC から呼ばれるメソッド・非同期の処理など）は with sharing として動く。</p>
+    <p><strong>何も書かない</strong>＝版で違う。67.0 以降は with sharing。66.0 以前は、入口なら without sharing、入口でなければ呼び出し元に従う。</p></div>
   <div class="term key"><span class="t">WITH SECURITY_ENFORCED</span>
     <p>検索命令（SOQL）に付けると、<strong>見る権限のない項目が含まれていたらエラーにする</strong>。全か無かの挙動。</p></div>
   <div class="term key"><span class="t">Security.stripInaccessible()</span>
