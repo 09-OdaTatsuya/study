@@ -173,7 +173,8 @@ html{scroll-behavior:smooth}
   <p class="eyebrow">PD1 ／ PLATFORM DATA ARCHITECT</p>
   <h1>用語の由来から覚える<br>Salesforce試験の要素</h1>
   <p class="sub">過去問分析で挙げた要素の意味を、<b>なぜそれが存在するのか</b>から解説したもの。対応表だけを暗記すると問題文の言い回しが変わった瞬間に外すため、制約の出どころを先に置いている。<br>
-  <b>§0 を読んでから、あとは引きたいところだけ引く。</b>§0 を飛ばすと以降が全部暗記になる。</p>
+  <b>§0 を読んでから、あとは引きたいところだけ引く。</b>§0 を飛ばすと以降が全部暗記になる。<br>
+  <b>PD1 の基礎として読むなら</b>：§0 → §1 → §2 → §3 → §4 → §5 → §6 → §11 → §15 の順。§7〜§10 と §12 は Data アーキテクトが中心なので、PD1 のためには読まなくてよい。</p>
 
   <details id="toc">
     <summary><span>目次</span></summary>
@@ -509,7 +510,7 @@ html{scroll-behavior:smooth}
   <h3>コードの中でのセキュリティ</h3>
   <div class="warn"><span class="lab">重要な前提（版で変わった）</span>
     <p><strong>API 66.0 以前の Apex は、既定で権限を無視する</strong>（システム権限で動く）。つまり「画面では見えない項目も、コードからは読めてしまう」。だから明示的に守る必要があった。<strong>過去問と古い教材はこの前提。</strong></p>
-    <p><strong>API 67.0（Summer '26）以降に保存した Apex は逆</strong>で、既定でユーザーの権限で動き、宣言の無いクラスは with sharing として動く（公式の Apex Developer Guide・2026-12-06 確認）。試験がどちらの前提かは、受ける版の出題範囲で確かめる。どちらの版でも「必ず明示して書く」が正解の方向。</p></div>
+    <p><strong>API 67.0（Summer '26）以降に保存した Apex は逆</strong>で、既定でユーザーの権限で動き、宣言の無いクラスは with sharing として動く（公式の Apex Developer Guide・2026-12-06 確認）。<strong>公式の試験ガイドは「問題は Summer '25 に合わせている」と書いている（2026-12-07 確認）ので、試験は古い側（66.0 以前）の前提で答える。</strong> 受ける直前に、この表記が変わっていないかを見る。どちらの版でも「必ず明示して書く」が正解の方向。</p></div>
 
   <div class="term"><span class="t">with sharing ／ without sharing ／ inherited sharing</span>
     <p><code>with sharing</code>＝レコードの共有設定を<strong>守る</strong>。<code>without sharing</code>＝<strong>無視する</strong>（システムの権限が要るクラスにだけ使う）。<code>inherited sharing</code>＝<strong>呼び出し元に従う</strong>。ただし入口として呼ばれたとき（LWC から呼ばれるメソッド・非同期の処理など）は with sharing として動く。</p>
@@ -565,7 +566,7 @@ html{scroll-behavior:smooth}
       <tr><td class="old">Service Cloud Consultant</td><td><strong>Agentforce Service Consultant</strong>（2026-07-24 改称）</td></tr>
     </tbody>
   </table></div>
-  <p><strong>試験の出題範囲自体がリリースサイクル（年3回）ごとに切り替わる。</strong>過去問の正誤は「どのサイクルの版か」に依存するので、仕様が揮発しやすい領域（機能の有無・上限値・推奨の既定）は一次情報で確認する。</p>
+  <p><strong>試験の問題は、公式の試験ガイドの「Version」に書かれたリリースに合わせて作られている。</strong>受験の期間は年3回で切り替わるが、問題の版が毎回変わるとは限らない（PD1 は 2026-12-07 の時点で Summer '25 のまま）。過去問の正誤は「どの版か」に依存するので、仕様が揮発しやすい領域（機能の有無・上限値・推奨の既定）は一次情報で確認する。</p>
 </section>
 
 <section id="axis" data-t="迷ったときの判断軸">
@@ -577,6 +578,87 @@ html{scroll-behavior:smooth}
   <div class="term key"><span class="t">4. データをコピーするのか、相手に置いたままか？</span><p>（§9）連携の問題はここで二分される。</p></div>
   <div class="term key"><span class="t">5. 1万件を超える偏りがないか？</span><p>（§10）性能の問題はほぼスキューかクエリの選択性。</p></div>
   <div class="term key"><span class="t">6. 「速さ」と「確実さ」のどちらを問題文が求めているか？</span><p>（§7）同じ症状で答えが変わる。</p></div>
+</section>
+
+<section id="pd1basics" data-t="PD1 の基礎で足す語">
+  <h2><span class="n">§ 15</span>PD1 の基礎で足す語</h2>
+  <p class="lede">公式の出題範囲（2026-12-07 確認）と突き合わせて、このページに足りなかった語を足したもの。</p>
+  <div class="term key"><span class="t">MVC<span class="en">Model-View-Controller</span></span>
+    <p>画面を持つ仕組みを3つの役に分ける考え方。<strong>どれがどの役かを答えさせる問題が出る。</strong></p>
+    <ul>
+      <li><strong>Model（データの形）</strong> — オブジェクト・項目・関連</li>
+      <li><strong>View（見た目）</strong> — Visualforce ページ・画面の部品・ページレイアウト</li>
+      <li><strong>Controller（間をつなぐ処理）</strong> — 標準コントローラー・Apex のコントローラー</li>
+    </ul>
+    <p>なぜ分けるか：見た目を変えてもデータの形や処理を直さずに済むから。</p>
+  </div>
+  <div class="term key"><span class="t">オブジェクトの関連<span class="en">Relationship</span></span>
+    <p>2種類のデータをどうつなぐか。<strong>違いは「親が消えたとき」と「集計できるか」に出る。</strong></p>
+    <ul>
+      <li><strong>主従関係（master-detail）</strong> — 親が消えると子も消える。子の見え方は親に従う。<strong>積み上げ集計項目が使える。</strong></li>
+      <li><strong>参照関係（lookup）</strong> — ゆるいつながり。既定では親が消えても子は残る。標準の積み上げ集計項目は使えない。</li>
+      <li><strong>多対多</strong> — 間に「連結オブジェクト」を1つ置き、主従関係を2本引く。例＝学生と講座の間に「受講」を置く。</li>
+    </ul>
+  </div>
+  <div class="term key"><span class="t">外部ID<span class="en">External ID</span></span>
+    <p>他のシステムが持っている番号を入れておく項目。Salesforce の ID を知らなくても、この番号で相手を見つけられる。</p>
+    <p><strong>試験での型</strong>：「他システムの番号で突き合わせて、あれば更新・なければ追加」→ <strong>外部ID と upsert</strong>。</p>
+  </div>
+  <div class="term key"><span class="t">トランザクション<span class="en">Transaction</span></span>
+    <p><strong>全部成功か、全部なかったことにするか</strong>でまとめて扱う処理の1単位。途中で受け止められないエラーが出ると、その処理で保存した分もすべて取り消される。</p>
+    <p>ガバナ制限（§1）は、この1単位ごとに数える。<strong>1回の保存で動いたトリガーやフローは、同じ単位の中で枠を分け合う。</strong></p>
+  </div>
+  <div class="term key"><span class="t">保存の順番<span class="en">Order of Execution</span></span>
+    <p>保存ボタンを押した後、何がどの順で動くかは決まっている。<strong>前後を問う問題が出る。</strong></p>
+    <ul>
+      <li>保存前のフロー → <strong>before トリガー</strong> → <strong>入力規則</strong> → 重複ルール → 仮の保存 → <strong>after トリガー</strong> → 保存後のフロー → 確定 → メールの送信など</li>
+    </ul>
+    <p>覚え方：<strong>値を直す（before）→ 検査する（入力規則）→ 保存する → ほかへ広げる（after）</strong>。検査の前に直すので、before で直した値も検査される。</p>
+  </div>
+  <div class="term key"><span class="t">例外<span class="en">Exception</span></span>
+    <p>処理の途中で起きたエラーのこと。何もしないと処理が止まり、保存も取り消される。</p>
+    <ul>
+      <li><strong>try</strong> — 失敗するかもしれない処理を囲む</li>
+      <li><strong>catch</strong> — 失敗したときだけ動く</li>
+      <li><strong>finally</strong> — 成功でも失敗でも最後に動く</li>
+      <li><strong>カスタム例外</strong> — 自社の業務に合わせて作るエラー。<code>Exception</code> を元に作り、<strong>名前の終わりを Exception にする</strong></li>
+    </ul>
+    <p><strong>試験での型</strong>：ガバナ制限を超えたエラー（LimitException）は <strong>catch で受け止められない</strong>。</p>
+  </div>
+  <div class="term key"><span class="t">@InvocableMethod<span class="en">呼び出し可能なメソッド</span></span>
+    <p>Apex の処理に付ける印。付けると、<strong>フローや Agentforce のエージェントから部品として呼べる</strong>ようになる。「設定で作る部分」と「コードで作る部分」のつなぎ目。</p>
+    <ul>
+      <li>1つのクラスに<strong>1つだけ</strong>付けられる</li>
+      <li>static で、public か global にする</li>
+      <li>受け取る値は<strong>1つまで、一覧（List）の形</strong>。まとめて呼ばれても動くように（§2 のバルク化と同じ理由）</li>
+    </ul>
+    <p><strong>試験での型</strong>：「フローだけでは難しい計算を、フローの途中で呼びたい」→ <strong>@InvocableMethod</strong>。画面の部品（LWC）から呼ぶときは @AuraEnabled（§5）で、印が違う。</p>
+  </div>
+  <div class="term key"><span class="t">Agentforce for Developers<span class="en">現在の名前は Agentforce Vibes</span></span>
+    <p><strong>開発者を手伝う AI の道具。</strong> VS Code（コードを書くアプリ）に入れて使う。お客様に答える AI エージェントとは別物。</p>
+    <ul>
+      <li><strong>できること</strong> — 日本語や英語の説明からコードを作る・書きかけの続きを出す・Apex のテストを作る</li>
+      <li><strong>限界</strong> — 出てきたコードが正しいとは限らない。<strong>人が読んで、テストしてから使う</strong></li>
+    </ul>
+    <p>公式の出題範囲には古い名前（Agentforce for Developers）で載っている。どちらの名前で出ても同じ物として読む。</p>
+  </div>
+  <div class="term key"><span class="t">XSS<span class="en">クロスサイトスクリプティング</span></span>
+    <p>入力欄に<strong>悪意のあるプログラムを文字として書き込み</strong>、それを表示した別の人の画面で動かす攻撃。</p>
+    <p>Visualforce の標準の部品は、文字をプログラムとして動かない形に直してから表示する。<strong><code>escape=&quot;false&quot;</code> と書くと、この守りが外れる。</strong> 選択肢にこれがあり、利用者の入力を表示していたら危ない。</p>
+  </div>
+  <div class="term key"><span class="t">SOQL インジェクション<span class="en">SOQL Injection</span></span>
+    <p>検索の入力欄に<strong>検索命令の一部を書き込み</strong>、見せるつもりのないデータまで取り出す攻撃。入力された文字をそのままつないで検索命令を作ると起きる。</p>
+    <p><strong>試験での型</strong>：防ぎ方の第一は<strong>バインド変数</strong>（<code>:</code> を付けて値として渡す）。どうしても文字をつなぐなら <code>String.escapeSingleQuotes()</code>。</p>
+  </div>
+  <div class="term key"><span class="t">開発の道具の使い分け<span class="en">Developer Tools</span></span>
+    <p>「どの道具を使うか」を問う問題は、場面で決まる。</p>
+    <ul>
+      <li><strong>開発者コンソール</strong> — ブラウザだけで使える。ログを見る・短いコードや検索をその場で試す</li>
+      <li><strong>VS Code と Salesforce CLI</strong> — ファイルで管理して、チームで開発し、組織へ運ぶ</li>
+      <li><strong>デバッグログ</strong> — 処理の中で何が起きたかの記録。動きがおかしいときに最初に見る</li>
+      <li><strong>Apex ジョブの画面</strong> — 後で動く処理（非同期・一括）が成功したか失敗したかを見る</li>
+    </ul>
+  </div>
 </section>
 
 </main>
