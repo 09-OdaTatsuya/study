@@ -78,8 +78,9 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(25px,7vw,34px);line-
 .btn:disabled{opacity:.4;cursor:default}
 
 /* quiz */
-#quiz{padding-block:22px 40px}
-.qtext{font-size:16.5px;line-height:1.95;margin:0 0 6px;white-space:pre-wrap}
+body{overflow-x:clip}
+#quiz{padding-block:22px calc(96px + env(safe-area-inset-bottom,0px))}
+.qtext{font-size:16.5px;line-height:1.95;margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .multi{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);
   padding:3px 10px;border-radius:999px;margin:10px 0 0}
 #choices{display:grid;gap:9px;padding-block:16px 4px}
@@ -113,25 +114,67 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(25px,7vw,34px);line-
 .note p{margin:0 0 11px;font-size:14.5px;line-height:1.9}
 .note p:last-child{margin-bottom:0}
 
-.deep{margin-top:18px}
-.deep h4{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin:20px 0 9px}
-.deep h4:first-child{margin-top:0}
-.deep ol{margin:0;padding-left:1.4em;font-size:14.5px;line-height:1.9}
-.deep ol li{margin-bottom:6px}
-.ask{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.9;color:var(--fg)}
-.src{font-family:var(--mono);font-size:13.5px;line-height:1.7;background:var(--card);border:1px solid var(--rule);
-  border-left:3px solid var(--accent);border-radius:8px;padding:10px 12px;margin:12px 0 6px;white-space:pre-wrap;word-break:break-word}
-.tw{overflow-x:auto;margin-bottom:6px}
-table.tok{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.7}
-table.tok th{font-size:11.5px;font-weight:700;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
-table.tok td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
-table.tok td:first-child{font-family:var(--mono);font-weight:700;white-space:pre-wrap;word-break:break-all;min-width:4.5em;color:var(--accent-ink)}
-table.tok td:nth-child(2){white-space:nowrap;color:var(--muted);font-size:12.5px}
-.memo{background:var(--ok-soft);border:1px solid var(--ok-rule);border-radius:10px;padding:11px 14px;font-size:14.5px;line-height:1.85}
+/* answered choices: each choice carries its own explanation */
+.choice>.ct{flex:1;min-width:0;overflow-wrap:anywhere}
+.ctag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px}
+.ctag.ok{background:var(--ok);color:#fff} .ctag.ng{background:var(--ng);color:#fff}
+details.ce{margin-top:6px}
+details.ce>summary{cursor:pointer;font-size:12.5px;color:var(--muted);list-style:none}
+details.ce>summary::-webkit-details-marker{display:none}
+details.ce>summary::after{content:" ▾"} details.ce[open]>summary::after{content:" ▴"}
+details.ce p{margin:6px 0 0;font-size:14px;line-height:1.85;color:var(--fg)}
 
-.nav{display:flex;gap:10px;padding-block:22px 0;align-items:center}
-.nav .btn{flex:1}
+/* collapsible explanation sections */
+details.sec{border:1px solid var(--rule);border-radius:11px;background:var(--card);margin:0 0 9px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"＋";margin-left:auto;color:var(--muted);font-weight:400}
+details.sec[open]>summary::after{content:"−"}
+details.sec .cnt{font-size:11.5px;font-weight:500;color:var(--muted)}
+details.sec .sb{padding:0 14px 14px;font-size:14.5px;line-height:1.9;overflow-wrap:anywhere}
+details.sec .sb ol{margin:0;padding-left:1.3em} details.sec .sb li{margin-bottom:6px}
+details.sec .sb p{margin:0 0 9px}
+details.sec.ask{background:var(--accent-soft);border-color:transparent}
+details.sec.memo{background:var(--ok-soft);border-color:var(--ok-rule)}
+details.sec.notec{background:var(--note-soft);border-color:var(--note-rule)}
+.src{font-family:var(--mono);font-size:13px;line-height:1.7;background:var(--bg);border:1px solid var(--rule);
+  border-left:3px solid var(--accent);border-radius:8px;padding:9px 11px;margin:6px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.say{font-size:13.5px;color:var(--muted);margin:2px 0 6px}
+.tks{margin:0 0 14px}
+.tk{padding:8px 0;border-bottom:1px dashed var(--rule)}
+.tk:last-child{border-bottom:0}
+.tk .h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.tk .w{font-family:var(--mono);font-weight:700;font-size:13.5px;color:var(--accent-ink);background:var(--accent-soft);
+  padding:1px 6px;border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.tk .rd{font-size:12px;color:var(--muted)}
+.tk .m{font-size:14px;line-height:1.8;margin-top:3px;overflow-wrap:anywhere}
+.vline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.vline .verdict{margin-bottom:0}
+.vline .hint{font-size:12.5px;color:var(--muted)}
+
+/* bottom dock: always reachable navigation */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--bg);border-top:1px solid var(--rule);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+#dock .in{display:flex;gap:7px;padding-block:9px}
+.dbtn{appearance:none;cursor:pointer;flex:1;min-width:0;font-family:var(--sans);font-size:13.5px;font-weight:700;line-height:1.4;
+  padding:10px 4px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--fg);white-space:nowrap}
+.dbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff;flex:1.4}
+.dbtn:disabled{opacity:.4;cursor:default}
 #commitWrap{padding-top:14px}
+
+/* syntax sheet */
+#sheet{position:fixed;inset:0;z-index:50}
+#sheet .bg{position:absolute;inset:0;background:rgba(10,14,20,.45)}
+#sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;
+  background:var(--bg);border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+#sheet .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+#sheet .hd b{flex:1;font-size:15px}
+#sheet .bd{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 24px}
+#sheet .bd .in2{max-width:720px;margin:0 auto}
+.tips{margin:0 0 12px;padding-left:1.2em;font-size:14px;line-height:1.85}
+.tips li{margin-bottom:5px}
+.form{margin:0 0 6px}
+.form h5{font-size:14px;margin:14px 0 4px}
 
 /* result */
 #result{padding-block:30px 44px;text-align:center}
@@ -144,7 +187,7 @@ table.tok td:nth-child(2){white-space:nowrap;color:var(--muted);font-size:12.5px
 .rbtns{display:grid;gap:10px;max-width:380px;margin:0 auto}
 
 code{font-family:var(--mono);font-size:.87em;background:var(--accent-soft);color:var(--accent-ink);padding:2px 5px;
-  border-radius:4px;word-break:break-word}
+  border-radius:4px;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--rule);margin-top:26px;padding-block:24px 40px;color:var(--muted);font-size:12.5px;line-height:1.8}
 a{color:var(--accent-ink)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
@@ -162,7 +205,7 @@ a{color:var(--accent-ink)}
   <header class="top">
     <p class="eyebrow">SALESFORCE 認定 PLATFORM DEVELOPER（PD1）</p>
     <h1>過去問100問</h1>
-    <p class="sub">解答すると、選択肢ごとの解説に続けて<b>補足</b>が出ます。補足は元の解説とは別に付けたもので、<b>解答が疑わしい問題・古くなっている機能名・紛らわしい組み合わせの分かれ目</b>を書いています。</p>
+    <p class="sub">解答すると、<b>各選択肢の中にその選択肢の解説</b>が開き（正解と、選んだものは最初から開いています）、その下に解説の箱が並びます。箱は押すと開閉します。<b>補足</b>は元の解説とは別に付けたもので、解答が疑わしい問題・古くなっている機能名・紛らわしい組み合わせの分かれ目を書いています。画面の下の帯で、いつでも<b>前へ・問題へ戻る・辞典・次へ</b>を押せます。</p>
     <p class="sub"><b>選択肢は毎回並べ替わります。</b>位置で覚えないためです。解説の中で他の選択肢に触れるときは記号ではなく内容で書いてあります。</p>
     <p class="sub">解答すると、<b>この問題で聞いていること・コードを一語ずつ読む表・正解までの考え方・出てきた言葉・覚え方</b>が出ます。PD1 の試験の問題は Summer '25 の版に合わせてあり（公式の Exam Guide・2026-12-07 確認）、Apex は古い既定（システムモードなど）で答えます。過去問の的中率は低い前提で使ってください。コードの中の <code>' Hello '</code> のような引用符の内側の空白は写したときの崩れで、本物のコードにはありません。<code>__c</code>（下線2本）は写しの崩れを直してあります。</p>
   </header>
@@ -173,6 +216,7 @@ a{color:var(--accent-ink)}
   </div>
 
   <div class="modes">
+    <button class="mode" id="homeDict"><span class="nm">Apex の基本の形と記号</span><span class="ds">コードの問題の前に。問題を解いている途中も下の「辞典」で開けます</span></button>
     <button class="mode" id="mw20"><span class="nm">言葉だけ20問</span><span class="ds">まずはここから。コードは出ません</span></button>
     <button class="mode" id="mw"><span class="nm">言葉だけ全部</span><span class="ds">77問（重複を除く）</span></button>
     <button class="mode" id="mc"><span class="nm">コードを読む問題</span><span class="ds">18問。言葉だけで8割取れてから</span></button>
@@ -195,9 +239,20 @@ a{color:var(--accent-ink)}
   <div id="choices"></div>
   <div id="commitWrap"></div>
   <div id="expl"></div>
-  <div class="nav">
-    <button class="btn ghost" id="prevBtn">前へ</button>
-    <button class="btn" id="nextBtn">次へ</button>
+</div>
+
+<div id="dock" hidden><div class="wrap in">
+  <button class="dbtn" id="prevBtn">← 前へ</button>
+  <button class="dbtn" id="topBtn">↑ 問題</button>
+  <button class="dbtn" id="dictBtn">辞典</button>
+  <button class="dbtn pri" id="nextBtn">次へ →</button>
+</div></div>
+
+<div id="sheet" hidden>
+  <div class="bg" id="sheetBg"></div>
+  <div class="pn" role="dialog" aria-label="Apex の基本の形と記号の辞典">
+    <div class="hd"><b>Apex の基本の形と記号の辞典</b><button class="bbtn" id="sheetClose">閉じる</button></div>
+    <div class="bd" id="sheetBody"></div>
   </div>
 </div>
 
@@ -226,7 +281,34 @@ var MODE_LABEL = {words20:'言葉だけ20問', words:'言葉だけ全部', code:
 var state = null;
 
 function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
-function fmt(s){ return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+function fmt(s){ return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+function sec(title, body, open, cls, cnt){
+  return '<details class="sec'+(cls?' '+cls:'')+'"'+(open?' open':'')+'><summary>'+title
+       + (cnt?'<span class="cnt">'+cnt+'</span>':'')+'</summary><div class="sb">'+body+'</div></details>';
+}
+function toks(rows){
+  return '<div class="tks">'+rows.map(function(r){
+    return '<div class="tk"><div class="h"><span class="w">'+esc(r[0])+'</span><span class="rd">'+esc(r[1])+'</span></div>'
+         + '<div class="m">'+fmt(r[2])+'</div></div>';
+  }).join('')+'</div>';
+}
+var SYNTAX = {"tips": ["`;`（セミコロン）が来たら、1つの文が終わる。日本語の「。」と同じ。", "`{` と `}`（波かっこ）で囲んだ所が、1つのまとまり。if の中身・繰り返しの中身・クラスの中身を囲む。", "変数を作る文は、いつも「型 名前 = 値;」の順。左端の語は「箱の種類（型）」。", "`.`（ドット）は日本語の「の」。`a.Name`＝a の Name、`accs.size()`＝accs の size を呼ぶ。", "後ろに `( )` が付いた語は「呼ぶ（動かす）もの」（メソッド）。かっこの中は渡す値。空なら渡す物なし。", "Apex は大文字と小文字を区別しない（`Trigger.new` と `trigger.new` は同じ）。LWC の JavaScript は区別する。"], "forms": [{"title": "1. 変数を作る", "src": "Integer count = 0;", "say": "count という整数の箱を作り、0 を入れる。", "rows": [["Integer", "インテジャー", "箱の種類（型）＝整数。ほかに `String`（文字）・`Decimal`（小数）・`Boolean`（true か false）・`Id`（レコードの ID）"], ["count", "カウント", "箱の名前。書いた人が自由に付ける"], ["=", "イコール", "右の値を左の箱に入れる。比べてはいない（比べるのは `==`）"], ["0", "ゼロ", "入れる値"], [";", "セミコロン", "文の終わり"]]}, {"title": "2. 入れ物（一覧）を作る", "src": "List<Account> accs = new List<Account>();", "say": "取引先を入れる一覧 accs を、空で作る。", "rows": [["List", "リスト", "一覧。順番があり、同じものが2回入ってもよい。ほかに `Set`（重複しない集まり）・`Map`（鍵から値を引く対応表）"], ["<Account>", "山かっこ", "中に入れるのは取引先（Account）。`< >` は入れ物の中身の種類を書く所"], ["accs", "アックス", "一覧の名前（accounts の略）"], ["new", "ニュー", "新しく作る"], ["()", "丸かっこ", "作るときに何も渡さない＝空の一覧"]]}, {"title": "3. 項目を読む・メソッドを呼ぶ", "src": "Integer n = accs.size();", "say": "accs の件数を数えて、n に入れる。", "rows": [["accs", "アックス", "上で作った一覧"], [".", "ドット", "「の」。左の物の中の、右の物を使う"], ["size", "サイズ", "件数を数えるメソッド（決まった名前の処理）"], ["()", "丸かっこ", "呼ぶ印。中に何も渡さずに呼ぶ"], ["a.Name", "エー・ネーム", "（別の例）a というレコードの Name 項目を読む。後ろにかっこが無いので「読む」だけ"]]}, {"title": "4. もし〜なら（if）", "src": "if (a.AnnualRevenue > 1000) { x = 1; } else { x = 2; }", "say": "a の年間売上が 1000 より大きければ x に 1、そうでなければ x に 2 を入れる。", "rows": [["if", "イフ", "もし"], ["( … )", "丸かっこ", "条件を囲む"], [">", "大なり", "左が右より大きいか。ほかに `<`・`>=`・`<=`・`==`（等しい）・`!=`（等しくない）"], ["{ x = 1; }", "波かっこ", "条件が当てはまったらやること"], ["else", "エルス", "当てはまらなかったら。`else if (…)` で次の条件を足せる。上から順に見て、最初に当てはまった1つだけが動く"], ["&& / ||", "アンド／オア", "（条件をつなぐ）かつ／または。`!` は「〜でない」"]]}, {"title": "5. 繰り返す（for）", "src": "for (Account a : Trigger.new) { … }", "say": "Trigger.new の取引先を1件ずつ a に入れて、{ } の中を繰り返す。", "rows": [["for", "フォー", "繰り返す"], ["Account a", "アカウント・エー", "1件ずつ入れる箱 a（取引先）"], [":", "コロン", "右の一覧から1件ずつ取り出す"], ["Trigger.new", "トリガー・ニュー", "取り出す元の一覧（いま保存しようとしているレコード）"], ["{ … }", "波かっこ", "1件ごとにやること。**ここに SELECT や insert があると、件数の分だけ回って上限を超える**（PD1 で最も出る落とし穴）"], ["for (Integer i = 0; i < 5; i++)", "（別の形）", "数で回す形。かっこの中は `;` で3つ＝始め・続ける条件・1回ごとにやること（`i++` は i に1を足す）"]]}, {"title": "6. データを問い合わせる（SOQL）", "src": "List<Contact> cons = [SELECT Id, LastName FROM Contact WHERE AccountId = :accId];", "say": "取引先 accId に付いた取引先責任者を探して、一覧 cons に入れる。", "rows": [["[ … ]", "角かっこ", "Apex の中に SOQL（問い合わせの文）を書くときに囲む"], ["SELECT Id, LastName", "セレクト", "取る項目"], ["FROM Contact", "フロム", "どのオブジェクトから"], ["WHERE", "ホエア", "条件。SOQL の中の `=` は「等しい」（Apex の `==` と違う）"], [":accId", "コロン", "Apex の変数 accId の値をここに差し込む（バインド変数）。値として扱われるので安全"]]}, {"title": "7. 保存する（DML）", "src": "insert cons;", "say": "cons の中身を新しく保存する。", "rows": [["insert", "インサート", "新しく作る。ほかに `update`（直す）・`delete`（消す）・`upsert`（あれば直し、なければ作る）"], ["cons", "コンズ", "保存する物。一覧を渡せば1回でまとめて保存できる"], ["Database.insert(cons, false)", "（別の形）", "2つ目の `false`＝失敗した分だけ飛ばし、成功した分は保存する"]]}, {"title": "8. メソッド（処理のまとまり）を作る", "src": "public static Integer add(Integer x, Integer y) { return x + y; }", "say": "2つの整数を受け取り、足した答えを返す処理 add。", "rows": [["public", "パブリック", "ほかのクラスからも呼べる。`private` はこのクラスの中だけ"], ["static", "スタティック", "`クラス名.add(…)` の形で、作らずに呼べる"], ["Integer", "インテジャー", "返す答えの型。答えを返さないなら `void`（ボイド）"], ["add", "アド", "メソッドの名前"], ["(Integer x, Integer y)", "丸かっこ", "受け取る値（引数）。「型 名前」を `,` で並べる"], ["return", "リターン", "答えを返して終わる"]]}, {"title": "9. クラス（設計図）を作る", "src": "public with sharing class AccountService { … }", "say": "共有のルールを守るクラス AccountService。中にメソッドや変数を書く。", "rows": [["class", "クラス", "処理と値をまとめた設計図"], ["with sharing", "ウィズ・シェアリング", "実行するユーザーに見えるレコードだけを扱う。`without sharing` は全部見える"], ["AccountService", "―", "クラスの名前"], ["extends / implements", "エクステンズ／インプリメンツ", "（付くことがある）クラスを受け継ぐ／約束（インターフェース）を満たす"]]}, {"title": "10. 札（注釈）を付ける", "src": "@AuraEnabled(cacheable=true)", "say": "下のメソッドに「画面から呼んでよい・結果をためてよい」の札を付ける。", "rows": [["@", "アット", "下の行の部品に札を付ける印"], ["AuraEnabled", "オーラ・イネーブルド", "画面（LWC・Aura）から呼べる"], ["(cacheable=true)", "キャッシャブル", "結果をためてよい。LWC の `@wire` で使うなら必須"], ["@isTest / @future", "アイズテスト／フューチャー", "（ほかの札）テスト専用／後で別に動かす"]]}, {"title": "11. トリガー", "src": "trigger AccountTrigger on Account (before insert, after update) { … }", "say": "取引先の、作る前と直した後に自動で動くコード。", "rows": [["trigger", "トリガー", "ここからトリガー"], ["on Account", "オン", "取引先のレコードで動く"], ["before", "ビフォア", "保存の前。`Trigger.new` の値を直せばそのまま保存される。止めるのは `addError`"], ["after", "アフター", "保存の後。ID が決まっている。関連する別のレコードを作るならこちら"], ["Trigger.new / Trigger.old", "ニュー／オールド", "新しい値の一覧／変更前の値の一覧（insert では old は null）"]]}, {"title": "12. LWC（画面の部品・JavaScript）", "src": "import { LightningElement, api } from 'lwc';", "say": "LWC の部品を使えるように取り込む。", "rows": [["import … from 'lwc'", "インポート", "取り込む。この行があれば LWC のコード"], ["{ … }", "波かっこ", "ここでは「取り込む物の名前の並び」"], ["@api", "エーピーアイ", "親や画面から値を受け取れる項目"], ["@wire", "ワイヤー", "Apex の結果を自動で受け取る。`'$名前'` は「この値が変わったら呼び直す」"], ["this", "ディス", "この部品自身の"], ["<lightning-button> / <lightning:button>", "―", "ハイフンなら LWC、コロンなら Aura"]]}], "symbols": [[";", "セミコロン", "1つの文の終わり"], ["{ }", "波かっこ", "ここからここまでが1つのまとまり"], ["( )", "丸かっこ", "条件を囲む／メソッドに渡す値を囲む／呼ぶ印"], ["[ ]", "角かっこ", "SOQL・SOSL を囲む。型の後ろの `[]` は「その一覧」"], ["< >", "山かっこ", "入れ物の中身の種類（`List<Account>`）"], [".", "ドット", "「の」"], ["=", "イコール", "入れる（比べない）"], ["==", "イコール2つ", "等しいか比べる"], ["!=", "ノットイコール", "等しくないか比べる"], ["!", "ビックリ", "〜でない"], ["&&", "アンド", "かつ"], ["||", "オア", "または"], ["+", "プラス", "数なら足す、文字ならつなぐ"], ["++", "プラス2つ", "1を足す（`i++`）"], ["' '", "シングルクォート", "文字を囲む（`'Acme'`）。引用符の内側の空白は写しの崩れ"], ["//  /* */", "コメント", "説明書き。動きに関係しない"], [":", "コロン", "SOQL の中＝変数の値を差し込む／for の中＝1件ずつ取り出す"], ["@", "アット", "札（注釈）"], ["__c", "下線2本＋c", "カスタムの項目・オブジェクト"], ["__r", "下線2本＋r", "カスタムの関係をたどる名前"], ["$", "ドル", "LWC の `@wire` で「値が変わったら呼び直す」"], ["{! }", "波かっこにビックリ", "Visualforce の画面で Apex の値や処理を呼ぶ"]], "words": [["Integer / Decimal", "インテジャー／デシマル", "整数／小数"], ["String / Boolean / Id", "ストリング／ブーリアン／アイディー", "文字／true か false／レコードの ID"], ["true / false / null", "トゥルー／フォルス／ヌル", "正しい／正しくない／何も入っていない"], ["new", "ニュー", "新しく作る"], ["if / else", "イフ／エルス", "もし／そうでなければ"], ["for / do / while", "フォー／ドゥ／ホワイル", "繰り返す／〜をする／〜の間（`do { } while ( )` は最初の1回は必ず動く）"], ["return / void", "リターン／ボイド", "答えを返して終わる／答えを返さない印"], ["public / private / global", "パブリック／プライベート／グローバル", "誰から見えるか（組織の中／このクラスの中だけ／パッケージの外からも）"], ["static", "スタティック", "クラスに1つだけ。値はその処理の間ずっと残る"], ["final", "ファイナル", "一度だけ値を入れられる"], ["class / trigger", "クラス／トリガー", "設計図／保存に合わせて動くコード"], ["try / catch / finally", "トライ／キャッチ／ファイナリー", "やってみる／エラーを受け止める／最後に必ずやる"], ["extends / implements", "エクステンズ／インプリメンツ", "受け継ぐ／約束を満たす"], ["virtual / override", "バーチャル／オーバーライド", "上書きしてよい／上書きする"], ["SObject", "エスオブジェクト", "どのオブジェクトのレコードでもよい型"]]};
+function openSheet(){
+  var s = SYNTAX, h = '<div class="in2">';
+  h += sec('まず読む：コードを読むときの6つのこつ', '<ul class="tips">'+s.tips.map(function(t){ return '<li>'+fmt(t)+'</li>'; }).join('')+'</ul>', true);
+  var fb = '';
+  s.forms.forEach(function(f){
+    fb += '<div class="form"><h5>'+esc(f.title)+'</h5><div class="src">'+esc(f.src)+'</div><p class="say">'+fmt(f.say)+'</p>'+toks(f.rows)+'</div>';
+  });
+  h += sec('Apex の基本の形（12）', fb, false, '', 'PD1 に出る形だけ');
+  h += sec('記号の辞典', toks(s.symbols), false, '', s.symbols.length+'個');
+  h += sec('語（キーワード）の辞典', toks(s.words), false, '', s.words.length+'個');
+  h += '</div>';
+  document.getElementById('sheetBody').innerHTML = h;
+  document.getElementById('sheet').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){ document.getElementById('sheet').hidden = true; document.body.style.overflow = ''; }
 function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function order(n){ var r=[]; for(var i=0;i<n;i++) r.push(i); return shuffle(r); }
 function mkItem(qi){ return {qi:qi, co:order(ALL_QUESTIONS[qi].c.length), sel:[], picked:null}; }
@@ -265,6 +347,7 @@ function isRight(it){
 function show(id){
   ['home','quiz','result'].forEach(function(x){ document.getElementById(x).hidden = (x!==id); });
   document.getElementById('bar').hidden = (id!=='quiz');
+  document.getElementById('dock').hidden = (id!=='quiz');
 }
 function startQuiz(mode){
   var items = buildItems(mode);
@@ -297,14 +380,22 @@ function render(){
   document.getElementById('multiTag').innerHTML = (need>1) ? '<span class="multi">'+need+'つ選択</span>' : '';
 
   var cc = document.getElementById('choices'); cc.innerHTML='';
+  var answered = (it.picked!==null);
   it.co.forEach(function(orig,p){
-    var b = document.createElement('button');
-    b.type='button'; b.className='choice';
-    b.innerHTML = '<span class="lab">'+LABELS[p]+'</span><span>'+esc(q.c[orig])+'</span>';
-    if(it.picked!==null){
-      b.disabled = true;
-      if(q.a.indexOf(orig)>=0) b.classList.add('correct');
-      else if(it.picked.indexOf(p)>=0) b.classList.add('wrong');
+    var b = document.createElement(answered ? 'div' : 'button');
+    if(!answered) b.type='button';
+    b.className='choice';
+    var inner = '<span class="lab">'+LABELS[p]+'</span><span class="ct"><span>'+esc(q.c[orig])+'</span>';
+    if(answered){
+      var isAns = q.a.indexOf(orig)>=0, isPicked = it.picked.indexOf(p)>=0;
+      if(isAns) b.classList.add('correct'); else if(isPicked) b.classList.add('wrong');
+      var tag = isAns ? '<span class="ctag ok">正解</span>' : (isPicked ? '<span class="ctag ng">選んだ</span>' : '');
+      inner += '<details class="ce"'+((isAns||isPicked)?' open':'')+'><summary>'+tag+'この選択肢の解説</summary><p>'+esc(q.e[orig])+'</p></details>';
+    }
+    inner += '</span>';
+    b.innerHTML = inner;
+    if(answered){
+      // keep the card static; explanations open and close inside it
     } else {
       if(it.sel.indexOf(p)>=0) b.classList.add('sel');
       b.onclick = function(){ pick(p); };
@@ -323,49 +414,32 @@ function render(){
   if(it.picked!==null){
     var right = isRight(it);
     var d = q.d || null;
-    var h = '<div class="expl"><div class="verdict '+(right?'ok':'ng')+'">'+(right?'正解':'不正解')+'</div>';
+    var h = '<div class="expl"><div class="vline"><span class="verdict '+(right?'ok':'ng')+'">'+(right?'正解':'不正解')+'</span>'
+          + '<span class="hint">選択肢ごとの解説は、上の各選択肢の中にあります</span></div>';
     if(d){
-      h += '<div class="deep">';
-      if(d.ask) h += '<h4>この問題で聞いていること</h4><div class="ask">'+fmt(d.ask)+'</div>';
+      if(d.ask) h += sec('この問題で聞いていること', fmt(d.ask), true, 'ask');
+      if(d.steps && d.steps.length)
+        h += sec('正解までの考え方', '<ol>'+d.steps.map(function(s){ return '<li>'+fmt(s)+'</li>'; }).join('')+'</ol>', true);
+      if(d.memo) h += sec('覚え方', fmt(d.memo), true, 'memo');
       if(d.code && d.code.length){
-        h += '<h4>コードを一語ずつ読む</h4>';
-        d.code.forEach(function(c){
-          h += '<div class="src">'+esc(c.src)+'</div><div class="tw"><table class="tok"><tr><th>書いてあるもの</th><th>読み</th><th>意味</th></tr>';
-          (c.rows||[]).forEach(function(r){ h += '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+fmt(r[2])+'</td></tr>'; });
-          h += '</table></div>';
-        });
+        var cb = '';
+        d.code.forEach(function(c){ cb += '<div class="src">'+esc(c.src)+'</div>'+toks(c.rows||[]); });
+        h += sec('コードを一語ずつ読む', cb, false, '', d.code.length+'か所');
       }
-      if(d.steps && d.steps.length){
-        h += '<h4>正解までの考え方</h4><ol>'+d.steps.map(function(s){ return '<li>'+fmt(s)+'</li>'; }).join('')+'</ol>';
-      }
-      h += '</div><h4 style="margin-top:20px">選択肢ごとの解説</h4>';
-    } else h += '<h4>選択肢ごとの解説</h4>';
-    it.co.forEach(function(orig,p){
-      var ok = (q.a.indexOf(orig)>=0);
-      h += '<div class="row'+(ok?' ok':'')+'"><span class="lab">'+LABELS[p]+'.</span><span>'+esc(q.e[orig])+'</span></div>';
-    });
-    if(d){
-      h += '<div class="deep">';
-      if(d.terms && d.terms.length){
-        h += '<h4>出てきた言葉</h4><div class="tw"><table class="tok"><tr><th>言葉</th><th>読み</th><th>意味</th></tr>';
-        d.terms.forEach(function(r){ h += '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+fmt(r[2])+'</td></tr>'; });
-        h += '</table></div>';
-      }
-      if(d.memo) h += '<h4>覚え方</h4><div class="memo">'+fmt(d.memo)+'</div>';
-      h += '</div>';
+      if(d.terms && d.terms.length) h += sec('出てきた言葉', toks(d.terms), false, '', d.terms.length+'語');
+    }
+    if(q.note){
+      h += sec('補足（元の解説とは別の指摘）',
+        q.note.split('\n').filter(function(x){return x.trim();}).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join(''),
+        false, 'notec');
     }
     h += '</div>';
-    if(q.note){
-      h += '<div class="note"><span class="lab">補足（元の解説とは別の指摘）</span>'
-         + q.note.split('\n').filter(function(x){return x.trim();}).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')
-         + '</div>';
-    }
     ex.innerHTML = h;
   } else ex.innerHTML='';
 
   document.getElementById('prevBtn').disabled = (state.cur===0);
   var nb = document.getElementById('nextBtn');
-  nb.textContent = (state.cur===state.items.length-1) ? '結果を見る' : '次へ';
+  nb.textContent = (state.cur===state.items.length-1) ? '結果を見る' : '次へ →';
   nb.disabled = (it.picked===null);
 }
 function go(d){
@@ -412,6 +486,12 @@ document.addEventListener('DOMContentLoaded', function(){
   });
   document.getElementById('prevBtn').onclick = function(){ go(-1); };
   document.getElementById('nextBtn').onclick = function(){ go(1); };
+  document.getElementById('topBtn').onclick = function(){ window.scrollTo({top:0, behavior:'smooth'}); };
+  document.getElementById('dictBtn').onclick = openSheet;
+  document.getElementById('homeDict').onclick = openSheet;
+  document.getElementById('sheetClose').onclick = closeSheet;
+  document.getElementById('sheetBg').onclick = closeSheet;
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
   document.getElementById('quitBtn').onclick = function(){ show('home'); initHome(); window.scrollTo(0,0); };
   document.getElementById('homeBtn').onclick = function(){ show('home'); initHome(); window.scrollTo(0,0); };
   document.getElementById('reviewBtn').onclick = function(){ startQuiz('review'); };
