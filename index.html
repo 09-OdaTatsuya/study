@@ -206,7 +206,7 @@ a{color:var(--accent-ink)}
     <p class="eyebrow">SALESFORCE 認定 PLATFORM DEVELOPER（PD1）</p>
     <h1>過去問と公式の練習問題</h1>
     <p class="sub">解答すると、<b>各選択肢の中にその選択肢の解説</b>が開き（正解と、選んだものは最初から開いています）、その下に解説の箱が並びます。箱は押すと開閉します。<b>補足</b>は元の解説とは別に付けたもので、解答が疑わしい問題・古くなっている機能名・紛らわしい組み合わせの分かれ目を書いています。画面の下の帯で、いつでも<b>前へ・問題へ戻る・辞典・次へ</b>を押せます。</p>
-    <p class="sub"><b>問題は3種類です。</b>①<b>過去問</b>（Q1〜Q100）②<b>公式の練習問題</b>（Salesforce が Trailhead の対策の単元で公開しているもの。答えも選択肢ごとの解説も公式）③<b>新しい問題集</b>（12/12 に足したもの。機械の訳を直し、答えを確かめ直しました。問題集の答えが誤っていたものは正しい答えに直し、補足に理由を書いています）。問題の上の帯に、どれかを出します。</p>
+    <p class="sub"><b>問題は3種類です。</b>①<b>過去問</b>（Q1〜Q100）②<b>公式の練習問題</b>（Salesforce が Trailhead の対策の単元で公開しているもの。答えも選択肢ごとの解説も公式）③<b>新しい問題集</b>（12/12 に足したもの。機械の訳を直し、答えを確かめ直しました。問題集の答えが誤っていたものは正しい答えに直し、補足に理由を書いています）。どの問題でも、上の帯に「過去問 Q12」「公式 Q101」「新しい問題集 Q222」の形で出どころを出します。</p>
     <p class="sub"><b>選択肢は毎回並べ替わります。</b>位置で覚えないためです。解説の中で他の選択肢に触れるときは記号ではなく内容で書いてあります。</p>
     <p class="sub">解答すると、<b>この問題で聞いていること・コードを一語ずつ読む表・正解までの考え方・出てきた言葉・覚え方</b>が出ます。PD1 の試験の問題は Summer '25 の版に合わせてあり（公式の Exam Guide・2026-12-07 確認）、Apex は古い既定（システムモードなど）で答えます。過去問の的中率は低い前提で使ってください。コードの中の <code>' Hello '</code> のような引用符の内側の空白は写したときの崩れで、本物のコードにはありません。<code>__c</code>（下線2本）は写しの崩れを直してあります。</p>
   </header>
@@ -219,12 +219,6 @@ a{color:var(--accent-ink)}
   <div class="modes">
     <button class="mode" id="homeDict"><span class="nm">Apex の基本の形と記号</span><span class="ds">コードの問題の前に。問題を解いている途中も下の「辞典」で開けます</span></button>
     <button class="mode" id="moff"><span class="nm">公式の練習問題</span><span class="ds"></span></button>
-    <button class="mode" id="mw20"><span class="nm">言葉だけ20問</span><span class="ds">まずはここから。コードは出ません</span></button>
-    <button class="mode" id="mw"><span class="nm">言葉だけ全部</span><span class="ds"></span></button>
-    <button class="mode" id="mc"><span class="nm">コードを読む問題</span><span class="ds"></span></button>
-    <button class="mode" id="m1"><span class="nm">模試1</span><span class="ds">過去問 Q1〜Q50</span></button>
-    <button class="mode" id="m2"><span class="nm">模試2</span><span class="ds">過去問 Q51〜Q100</span></button>
-    <button class="mode" id="mv17"><span class="nm">新しい問題集</span><span class="ds"></span></button>
     <button class="mode" id="mall"><span class="nm">全問</span><span class="ds"></span></button>
     <button class="mode" id="mr20"><span class="nm">ランダム20問</span><span class="ds">すき間時間に</span></button>
     <button class="mode" id="homeReview"><span class="nm">復習</span><span class="ds"></span></button>
@@ -32711,11 +32705,11 @@ function initHome(){
   rb.disabled = (w.length===0);
   rb.querySelector('.ds').textContent = w.length ? ('前回間違えた'+w.length+'問') : '間違いの記録がありません';
   rb.onclick = function(){ window.__reviewIdx = wrongIdx(); startQuiz('review'); };
-  var cnt = {moff:offIdx().length+'問。Salesforce が Trailhead で公開している練習問題（答えも解説も公式）', mv17:newIdx().length+'問。12/12 に足した問題集のうち、上の100問と重ならないもの', mw:wordIdx().length+'問（重複を除く）', mc:codeIdx().length+'問。言葉だけで8割取れてから', mall:ALL_QUESTIONS.length+'問を通しで解く'};
+  var cnt = {moff:offIdx().length+'問。Salesforce が Trailhead で公開している練習問題（答えも解説も公式）', mall:ALL_QUESTIONS.length+'問（過去問・公式・新しい問題集のすべて）を並べ替えて通しで解く'};
   Object.keys(cnt).forEach(function(id){ var e=document.getElementById(id); if(e) e.querySelector('.ds').textContent = cnt[id]; });
 }
 document.addEventListener('DOMContentLoaded', function(){
-  [['moff','off'],['mv17','v17'],['mw20','words20'],['mw','words'],['mc','code'],['m1','exam1'],['m2','exam2'],['mall','all'],['mr20','random20']].forEach(function(p){
+  [['moff','off'],['mall','all'],['mr20','random20']].forEach(function(p){
     document.getElementById(p[0]).onclick = function(){ startQuiz(p[1]); };
   });
   document.getElementById('prevBtn').onclick = function(){ go(-1); };
